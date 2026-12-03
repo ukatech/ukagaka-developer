@@ -101,6 +101,7 @@ languages,ja
 | `has_terms` | 任意 | `terms.txt` があれば 1、なければ 0（省略は 0。`terms.txt` は https://ukatech.shillest.net/ukadoc-spec/manual_directory.html ） |
 | `icon` | 任意 | アイコンのリンク。省略すると、`.ukagaka/icon.png` があればそれ |
 | `uuid_base` | 任意 | UUID の衝突を避けるための追加の文字列 |
+| `tags` | 任意 | ゴーストの特徴を表すタグ。複数は `,` で区切る（下の「タグ」） |
 
 - `icon.png` は、ゴーストの `icon.ico` に 256px の PNG が入っているなら、そのまま取り出せる（`scripts/image.ps1` では ICO を扱わない）。確かめたやり方:
 
@@ -123,6 +124,24 @@ languages,ja
 - `preview/` は、シェルの立ち絵（`surface0.png` など）を複製するのが手早い。シェルのライセンスが許すかは、先に確かめる（`GHOST.md`）。立ち絵を作り直したら、複製も入れ替える。
 - 仕様ページのサンプルには `homeurl` の行もある。表の項目には定義がないが、UUID の元になる値として出てくる（下の「UUID」）。ゴーストが持つ `homeurl`（ネットワーク更新の URL）をそのまま写すとよい。
 - 項目の意味や値が確かでないときは、推測で書かず、仕様ページ（https://ukatech.shillest.net/metainfo-standard/ ）を読む。
+
+## タグ（`tags`）
+
+Web アプリが、ゴーストの検索・絞り込み・一覧に使う。作者の自己申告で、任意。
+
+```
+tags,all-ages,original,female,comedy,timer
+```
+
+- `,` で区切って並べる。前後の空白と空のタグは無視される。タグに `,` と `//` は書けない。1 つ 32 文字まで、20 個までが目安。
+- **推奨タグの一覧は、規格の `recommended_tags.csv`**（https://github.com/ukatech/metainfo-standard/blob/master/recommended_tags.csv ）。ここに写さず、付けるたびに読む（一覧は増える）。
+  - `id` 列（`all-ages`、`original`、`female`、`slice-of-life`、`timer` など）を書くのが推奨。日本語の表示名（`ja` 列）や別名（`aliases` 列）で書いても、アプリは同じタグとして扱う。
+  - `category` 列は、`rating`（年齢区分）、`warning`（注意書き）、`origin`（出自）、`character`（キャラクター）、`mood`（雰囲気・世界観）、`feature`（機能）、`status`（状態）。
+  - 一覧にないタグ（`嫌ゴ`、`擬人化` など）も自由に書ける。書いたとおりに表示される。
+- **年齢区分（`all-ages`、`r15`、`r18`）は 1 つだけ書く。** 書かないと「不明」で、全年齢向けとはみなされない。性的・暴力的な表現があるなら、`warning` のタグ（`sexual`、`violence` など）も添える。
+- 言語、キャラクターの人数、SHIORI の種類のように、ほかの項目やゴーストのファイルからわかることは、タグにしない。
+- 選び方: `GHOST.md`、readme、辞書（メニューの機能）から、キャラクター、雰囲気、機能を拾って案を作り、**作者に見せて決める**。年齢区分と出自（`original` か `fan-work` か）は、作者の判断が要る。迷うものは付けずに作者に聞く。
+- metainfo フォルダを持たないゴーストでも、ゴーストの `descript.txt` に `metainfo.tags` として書ける（下の「ゴーストの `descript.txt` に書き足す」）。
 
 ## `.ukagaka/links/`
 
@@ -153,6 +172,11 @@ githubrepo,https://github.com/<owner>/<repo>
 - metainfo を持たない既存のゴーストに、あとから metainfo と UUID を付けるときも、この書き足しで足りる。
 - 既定ブランチが `master` でないリポジトリでは、`githubrepo` だけだと SSP が計算する UUID と合わない。`metainfo` も書く（上の「metainfo フォルダの置き場所」）。
 - ゴーストの `descript.txt` に `homeurl` が無いときは、UUID は `metainfo` の URL から決まる（`homeurl` は metainfo が無いときにだけ使われる）。
+- metainfo の `descript.txt` に書ける項目は、ゴーストの `descript.txt` にも、頭に `metainfo.` を付けて書ける（`metainfo.tags`、`metainfo.languages`、`metainfo.uuid_base` など）。metainfo フォルダが無いゴーストでも使える。
+  - プレフィクスのない `metainfo` は、これまでどおり metainfo フォルダの URL で、`metainfo.` で始まる項目とは別のもの。
+  - 同じ項目が何か所にもあるときは、metainfo フォルダの `descript.txt`、ゴーストの `metainfo.<項目>`、ゴーストの `<項目>`（`name`、`sakura.name`、`craftman`、`homeurl` など、もとから同じ意味の項目だけ）の順に採られる。metainfo フォルダがあるなら、そちらに書けば足りる。
+  - ゴーストの `icon`（タスクトレイのアイコン）は、metainfo の `icon`（画像のリンク）の代わりにはならない。`metainfo.icon` は使える。
+  - 値の途中に `//` を書かない。文字コードは、ゴーストの `descript.txt` の `charset` に従う。
 
 ## UUID
 
@@ -179,6 +203,7 @@ $md5 = [System.Security.Cryptography.MD5]::Create()
 1. 作者に確かめる（推測で決めない）。
    - ゴーストを公開する場所（GitHub のリポジトリの URL、デフォルトブランチの名前）。
    - 作者名、作者の URL、対応する言語。名前、キャラクター名、`homeurl` は、`ghost/master/descript.txt` と `GHOST.md` から読み取れる。
+   - タグを付けるか。付けるなら、案を作って見せ、年齢区分と出自を決めてもらう（「タグ」）。
    - nar に `.ukagaka/` を入れるか（決まらなければ今のまま）。
    - プレビュー画像とアイコンの扱い。シェルの画像を使うなら、`GHOST.md` のシェルのライセンスを確かめる（改変や再配布を禁じているシェルがある。`SKILL.md` の「作業のルール」8）。画像は、作者が用意したもの、または、作者が了承した SSP のスクリーンショット（`scripts/dump-surface.ps1`）を使う。**他のゴーストの画像を持ち込まない。**
 2. `.ukagaka/descript.txt` を作り、UUID を計算して入れる。`preview/`、`icon.png`、`links/` は、作者が望むものだけ作る。
