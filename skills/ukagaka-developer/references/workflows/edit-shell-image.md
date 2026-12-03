@@ -43,5 +43,6 @@
 ## 関連
 
 - コマンドと操作の一覧: `references/commands.md`、`references/image-editing.md`
+- 画像生成 AI で表情を描き直して立ち絵に貼る: `references/workflows/add-expression.md`
 - シェルのチェック: `references/workflows/check.md`
 - 実機で確かめる: `references/workflows/try-in-ssp.md`

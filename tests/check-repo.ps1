@@ -17,7 +17,7 @@ function Fail([string]$Message) { $errors.Add($Message); Write-Host "[FAIL] $Mes
 function Relative([string]$Path) { return $Path.Substring($repo.Length + 1).Replace('\', '/') }
 
 # --- scripts: syntax and ASCII -------------------------------------------------------------
-$codeFiles = @(Get-ChildItem -LiteralPath $skill -Recurse -File | Where-Object { $_.Extension -in @('.ps1', '.cs') })
+$codeFiles = @(Get-ChildItem -LiteralPath $skill -Recurse -File | Where-Object { $_.Extension -in @('.ps1', '.cs', '.py') })
 $codeFiles += @(Get-ChildItem -LiteralPath (Join-Path $repo 'tests') -File -Filter '*.ps1')
 foreach ($file in $codeFiles) {
     $bytes = [IO.File]::ReadAllBytes($file.FullName)

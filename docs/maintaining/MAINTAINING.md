@@ -22,6 +22,7 @@ skills/ukagaka-developer/                       ← コピー導入では、こ�
   scripts/                                      共通のスクリプト。shiori/<id>/ に SHIORI 固有のもの
   references/                                   引く資料。workflows/ と、共通、yaya/、satori/
   templates/                                    ゴーストに足すファイルの元（GHOST.md、narignore など）
+  mcp/gpt-image/                                任意の画像生成 MCP（Node.js）。setup-image-mcp.ps1 がホームフォルダへ写して動かす
 docs/maintaining/                               この文書と実装メモ
 tests/check-repo.ps1                            リポジトリの検査（CI でも走る）
 ```
@@ -95,6 +96,7 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは、次�
 | `kawari.md` | 華和梨の実装（kosui `--check` と tamacs.exe `--no-loghandler` の使い分け、一時コピーに足すログとフック、`shiori.dll` の版、文字コード、`update.ps1`） |
 | `ignore.md` | `.narignore` / `.updateignore` の解釈（`scripts/lib/ignore.ps1`） |
 | `pages.md` | `scripts/build-site.ps1` と `templates/github/auto_deploy.yml`（Pages 配布、旧 homeurl の凍結版） |
+| `face.md` | 表情の差し替え（`references/workflows/add-expression.md`）の任意の道具: `scripts/face-compose.py`（Python と OpenCV）と、`mcp/gpt-image/`（画像生成 MCP）と `scripts/setup-image-mcp.ps1` |
 
 ## 確認
 

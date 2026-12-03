@@ -69,6 +69,7 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 | 「トークを書いて」「ランダムトークを足して」「メニューを作って」「反応を直して」 | `references/yaya/dictionary.md`、`references/satori/dictionary.md`、`references/kawari/dictionary.md`（SHIORI に合わせて） |
 | 「SSP で試して」「動かして見せて」「このトークを再生して」 | `references/workflows/try-in-ssp.md` |
 | 「シェルの画像を直して」「画像を編集して」「表情のパーツを作って」「32bit PNG にして」 | `references/workflows/edit-shell-image.md` |
+| 「表情を増やして」「新しい表情を作って」「画像生成で表情差分を作って」「表情の合成が汚いので直して」 | `references/workflows/add-expression.md`（画像生成 AI は作者が了承したときだけ） |
 | 「nar を作って」「配布用のファイルを作って」「リリースしたい」「更新ファイルを作って」 | `references/workflows/build-nar.md`（GitHub Actions は `ci.md`） |
 | 「GitHub Pages で配りたい」「ネットワーク更新を自動にしたい」「homeurl を移したい」「配布先を変えたい」 | `references/workflows/pages.md` |
 | 「YAYA を更新して」「yaya.dll を更新して」「システム辞書を更新して」「YAYA 6（600 系）にして」 | `references/yaya/update.md` |
@@ -153,6 +154,7 @@ YAYA の関数の戻り値や、里々・華和梨の関数の細かい挙動は
 - 他のゴーストの台詞、シェル画像、辞書を、コピーしたり言い換えたりして持ち込まない。参考にしてよいのは、公開されている仕様と、このゴースト自身の辞書（元にしたテンプレートやサンプルゴーストを含む）だけ。
 - 実在の人物を模したキャラクターを作らない。AI の側から既存のキャラクターを持ち込まない。
 - 生成したトークは、作者が読んで確かめてから公開するものとして書く。数を増やすための大量生成はしない。
+- 画像生成 AI でシェルの絵（表情など）を描かせるのは、作者がはっきり了承したときだけ（`references/workflows/add-expression.md`）。
 - 頼まれていないのに、ユーザーの PC に影響する処理（`\![open,...]`、`\![execute,...]`、`\-`、外部プログラムの実行、ファイルの書き込み、SAORI の読み込みなど）を書かない。
 
 ## 里々で発展的な処理をするとき
