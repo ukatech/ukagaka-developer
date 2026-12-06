@@ -2,15 +2,21 @@
 
 ## 使うとき
 
-作者が「metainfo を付けたい」「`.ukagaka` フォルダを作って」「ゴーストキャプターさくらに載せたい」「GitHub に公開したい（公開した）」と言ったとき。GitHub でゴーストを公開する話になったときも、この文書の「勧め方」に沿って、作者に**一言提案する**（押しつけない。断られたら、それ以上は勧めない）。
+作者が「metainfo を付けたい」「`.ukagaka` フォルダを作って」「ゴーストにタグを付けたい」「UUID を作りたい」「ゴーストキャプターさくらに載せたい」「GitHub に公開したい（公開した）」と言ったとき。GitHub でゴーストを公開する話になったときも、この文書の「勧め方」に沿って、作者に**一言提案する**（押しつけない。断られたら、それ以上は勧めない）。
 
 metainfo を作る・ゴーストの `descript.txt` に書き足すのは、作者がやりたいと答えてから行う。
 
 ## metainfo とは
 
-metainfo standard は、Web アプリケーション（ゴーストキャプターさくらなど、ゴーストの一覧や検索を作るサービス）が必要とする、ゴーストの基本情報を表す拡張可能な規格。仕様: https://ukatech.shillest.net/metainfo-standard/ （GitHub: https://github.com/ukatech/metainfo-standard 。英語・中国語・日本語の README がある）。
+metainfo standard は、Web アプリケーション（ゴーストキャプターさくらなど、ゴーストの一覧や検索を作るサービス）が必要とする、ゴーストの基本情報を表す拡張可能な規格。仕様: https://ukatech.shillest.net/metainfo-standard/README_JA （入口は https://ukatech.shillest.net/metainfo-standard/ 。言語ごとに `README_JA`（日本語）、`README_EN`（英語）、`README_CN`（簡体字）、`README_TW`（繁体字）。GitHub: https://github.com/ukatech/metainfo-standard ）。作者がブラウザで使える道具もある。
+
+| 道具 | URL | 使いどころ |
+|---|---|---|
+| UUID ジェネレーター | https://ukatech.shillest.net/metainfo-standard/uuid-genner/ | metainfo フォルダの URL（または `homeurl`、名前）と `uuid_base` から UUID を作る |
+| descript.txt を作るページ | https://ukatech.shillest.net/metainfo-standard/descript-maker/ | `homeurl` を入れると `ghost/master/descript.txt` を読み取り、metainfo の `descript.txt` の下書き（UUID、タグ、`languages` を含む）を作る。サーバーによっては読み取れないので、そのときは中身を貼り付ける |
 
 - **Web アプリのためのもの**で、ゴーストの動作には関係しない。metainfo フォルダの中身は、SSP も SHIORI も読まない。
+- **ネット上だけでなく、ゴーストの中にも置くことを推奨している。** `.ukagaka` を、ゴーストの配布物（nar）とネットワーク更新にも含める。手元で動くアプリ（ゴースト管理ツールなど）はゴーストの中の `.ukagaka` を、Web サービスはネット上の `.ukagaka` を、先に読む。
 - ただし SSP 2.9.35 以降は、ゴーストの `descript.txt` の `metainfo`、`githubrepo`、`uuid_base` を保持し、プロパティシステム（`metainfo`、`githubrepo`、`uuid_base`、`uuid`）で返す。`uuid` は、ネットワークに出ずに手元の情報だけから計算する（計算は下の「UUID」と同じ。`homeurl` は `descript.txt` に書かれたものだけを使い、`var.txt` や SHIORI が返す値は使わない）。名前の代わりに UUID を書ける場面もある（`ghostlist(UUID)`、`\![change,ghost,UUID]`、SSTP の `ReceiverGhostUUID` など。UKADOC のプロパティシステムの `uuid`）。
 - 例えば、ゴーストのプレビュー画像を `shell/master/` に置かなくてよくなる（プロジェクトが散らからない）。更新の置き場所が作者のページに限られない。
 - 仕様にはバージョン番号の記載がない。迷ったら、上の仕様ページで確かめる（`SKILL.md` の「仕様を調べる」）。
@@ -19,13 +25,18 @@ metainfo standard は、Web アプリケーション（ゴーストキャプタ�
 
 | ゴーストの置き場所 | 扱い |
 |---|---|
-| **GitHub にリポジトリがある** | **付けることを推奨する。** 規格の推奨は、デフォルトブランチのルートに `.ukagaka` フォルダを置くこと。あわせてリポジトリに Topics を付けると、Web アプリがゴーストと認識しやすくなる（下の「GitHub の Topics」） |
-| GitHub 以外（自分のサーバー、GitLab、クラウドストレージなど） | 付けられるなら付けるとよい、と**ほのめかす**。metainfo フォルダは URL で読めればよく、GitHub に限らない。規格は、ローカルのゴーストフォルダの外、クラウドストレージのフォルダに置くと、最新の状態を保ちやすく、ユーザーの容量も使わない、と述べている |
-| リポジトリもサーバーも使わない | 勧めない。聞かれたら説明する |
+| **GitHub にリポジトリがある** | **付けることを推奨する。** 規格の推奨は、ゴーストのフォルダの直下に `.ukagaka` フォルダを置き、デフォルトブランチのルートにも同じものを置くこと（リポジトリのルートがゴーストのフォルダなら、同じ場所）。あわせてリポジトリに Topics を付けると、Web アプリがゴーストと認識しやすくなる（下の「GitHub の Topics」） |
+| GitHub 以外（自分のサーバー、GitLab、クラウドストレージなど） | 付けられるなら付けるとよい、と**ほのめかす**。metainfo フォルダは URL で読めればよく、GitHub に限らない。ネット上に置いた同じ内容を、ゴーストの中にも置く |
+| リポジトリもサーバーも使わない | 勧めない。聞かれたら、`.ukagaka` をゴーストの中に置くだけでも、手元で動くアプリは読めると説明する（URL がないので、UUID は `homeurl` から作る。`homeurl` もなければ名前から作る） |
 
 - ほのめかしの例:「GitHub に置くなら、Web アプリ向けの情報（metainfo）を `.ukagaka` に置いておくと、ゴーストの一覧サービスに載りやすくなります。必要なら作りますよ」。1 回言えば足りる。
 - ほのめかす場面: ゴーストを公開する話（nar を作る、GitHub Actions を設定する、リリースする、テンプレートから独立させる）になったとき。ゴーストのルートに `.git` があり、リモートが GitHub なら、いっそう勧めやすい。すでに `.ukagaka/descript.txt` があれば、勧めない。
-- **ゴーストの配布物（nar）には、含めても含めなくてもよい。** 規格に決まりはない。作者の好みで決めてよく、決まらなければ、今の `.narignore` のままにする（`.ukagaka/` は除外されず、nar に入る）。入れたくなければ `.narignore` と `.updateignore` に `.ukagaka/` を足す（`.updateignore` は `include:.narignore` で共通部分を取り込んでいるので、`.narignore` だけでも足りる。`references/layout.md`）。
+- **`.ukagaka/` は、ゴーストの配布物（nar）とネットワーク更新に含めることが推奨されている。** このスキルのテンプレートの `.narignore` と `.updateignore` は `.ukagaka/` を除外しないので、そのままで nar にも更新ファイルにも入る（`scripts/build-nar.ps1 -ListOnly` と `scripts/build-site.ps1 -ListOnly` で確かめられる）。ネットワーク更新で、ほかのファイルと一緒に最新になる。
+  - 画像を入れるとゴーストの配布物が大きくなる。`preview/` の画像と `icon.png` は、なるべく小さくする。
+  - **除外していないかを確かめる。** `.narignore` と `.updateignore` に `.ukagaka` を除く行が無いか（`.*` のように `.` で始まる名前をまとめて除くパターンも含む）。`developer_options.txt` の除外設定。`.narinclude` と `.updateinclude` を使っているなら、`.ukagaka` を書き足したか。
+  - Windows で `.ukagaka` に隠し属性を付けていないか。SSP の「更新ファイル作成」は、隠しファイルを更新ファイルに入れない。
+  - 作者が除外したいと言うなら、強くは勧めない。`.narignore` に `/.ukagaka/` を足す（`.updateignore` は `include:.narignore` で共通部分を取り込んでいるので、`.narignore` だけでも足りる。`references/layout.md`）。
+  - NAR を作るときに、`.` で始まるフォルダを既定で除外する決まりは、UKADOC にも SSP のヘルプにも見つからない。作った nar を開いて、`.ukagaka` が入っているか確かめる。
 
 ## metainfo フォルダの置き場所（URL）を選ぶ
 
@@ -38,8 +49,8 @@ metainfo フォルダは、URL で読めればどこでもよい。**この URL 
 
 - **`githubrepo` だけでは足りないことがある。** SSP は既定ブランチを調べにいかず、`master` とみなして UUID を計算する。既定ブランチが `main` などのリポジトリでは、`metainfo` を明示する。
 - **Pages などのデプロイで配るとき**:
-  - リポジトリには、規格どおり `.ukagaka/` を置く（ゴーストの `descript.txt` の `metainfo` が、デプロイ先の URL を指す）。nar と更新ファイルに入れたくなければ、`.narignore` に `/.ukagaka/` を足す。
-  - デプロイの処理は、`.ukagaka/` を出力に別に載せる必要がある。`scripts/build-site.ps1`（`references/workflows/pages.md`）は、追跡されている `.ukagaka/` を出力にそのまま載せる。自前のデプロイ用スクリプトなら、同じ処理を足す。更新ファイルの一覧（`updates2.dau`）には載せない。
+  - リポジトリには、規格どおり `.ukagaka/` を置く（ゴーストの `descript.txt` の `metainfo` が、デプロイ先の URL を指す）。nar と更新ファイルにも入れる（既定のまま。上の「勧め方」）。
+  - 既定では、`.ukagaka/` は更新ファイル（`updates2.dau`）に載り、`scripts/build-site.ps1`（`references/workflows/pages.md`）が、ほかの更新ファイルと同じ相対パスで出力に置く。`.narignore` などで `.ukagaka/` を除外した場合でも、`build-site.ps1` は、追跡されている `.ukagaka/` を出力にそのまま載せる（`updates2.dau` には載らない）。自前のデプロイ用スクリプトなら、同じ処理を足す。
   - **先頭が `.` のフォルダは、`actions/upload-pages-artifact` v4 では隠しファイルとして除外される**（v4.0.0 のリリースノートに明記。v3 は含める）。v4 を使うなら、artifact を自前で作るか、フォルダ名を `.` で始めない名前にする（`metainfo` の URL はフォルダの名前を問わない）。`scripts/build-site.ps1` と `templates/github/auto_deploy.yml` は v3 で、`.nojekyll` も置く（`references/workflows/pages.md`）。ブランチから配る Pages（Jekyll が走る形）では、`.nojekyll` がないと `.` で始まるフォルダが隠れる。
 
 ## GitHub の Topics
@@ -57,7 +68,7 @@ metainfo フォルダは、URL で読めればどこでもよい。**この URL 
 
 ## フォルダの構成
 
-ゴーストのリポジトリの**デフォルトブランチのルート**に `.ukagaka/` を置く（別プロジェクトとして GitHub にあるゴーストの場合）。例: `https://github.com/<owner>/<repo>/tree/master/.ukagaka`
+**ゴーストのフォルダの直下**（`ghost/` や `shell/` と同じ階層）に `.ukagaka/` を置く。GitHub にリポジトリがあるなら、**デフォルトブランチのルート**にも同じものを置く（リポジトリのルートがゴーストのフォルダなら、同じ場所）。例: `https://github.com/<owner>/<repo>/tree/master/.ukagaka`
 
 ```
 .ukagaka/
@@ -68,7 +79,7 @@ metainfo フォルダは、URL で読めればどこでもよい。**この URL 
   icon.png          任意。アイコン
   links/            任意。関連リンクの情報（txt を任意の数）
   infos/            任意。Web アプリ向けの追加情報（txt を任意の数）
-  jump_to.txt       別の metainfo フォルダへ移すとき（このフォルダが非推奨のときだけ）
+  jump_to.txt       別の metainfo フォルダへ移すとき（このフォルダが非推奨のときだけ。アプリが移転を確かめるのはネット上のフォルダ。ゴーストの中の .ukagaka に置いてもよいが、意味はあまりない）
 ```
 
 ## `.ukagaka/descript.txt`
@@ -85,7 +96,8 @@ kero.name,<\1 のキャラクター名>
 has_terms,0
 craftman,<作者名>
 craftmanurl,<作者の URL>
-languages,ja
+homeurl,<ゴーストの homeurl>
+languages,Japanese
 ```
 
 | キー | 必須 | 内容 |
@@ -95,11 +107,12 @@ languages,ja
 | `craftman` | 必須 | 作者 |
 | `craftmanurl` | 必須 | 作者へのリンク |
 | `uuid` | 必須 | 一意な識別子（下の「UUID」） |
-| `languages` | 必須 | ゴーストが対応する言語。複数は `,` で区切る |
+| `languages` | 必須 | ゴーストが対応する言語。**英語の名前**（Unicode CLDR の英語の言語名）で書き、複数は `,` で区切る。`ja` のような言語コードではない（下の「`languages`」） |
 | `sakura.name` | `type` が `ghost` のとき必須 | メインキャラクターの名前 |
 | `kero.name` | 任意 | 相方の名前。複数いれば `kero1.name`、`kero2.name` のように区別する |
 | `has_terms` | 任意 | `terms.txt` があれば 1、なければ 0（省略は 0。`terms.txt` は https://ukatech.shillest.net/ukadoc-spec/manual_directory.html ） |
 | `icon` | 任意 | アイコンのリンク。省略すると、`.ukagaka/icon.png` があればそれ |
+| `homeurl` | 任意 | ゴーストの `descript.txt` の `homeurl` と同じ意味の値（ネットワーク更新の URL）。ゴーストが持つものをそのまま写す |
 | `uuid_base` | 任意 | UUID の衝突を避けるための追加の文字列 |
 | `tags` | 任意 | ゴーストの特徴を表すタグ。複数は `,` で区切る（下の「タグ」） |
 
@@ -122,8 +135,32 @@ languages,ja
 
   256px が BMP 形式の ICO なら、この方法は使えない。
 - `preview/` は、シェルの立ち絵（`surface0.png` など）を複製するのが手早い。シェルのライセンスが許すかは、先に確かめる（`GHOST.md`）。立ち絵を作り直したら、複製も入れ替える。
-- 仕様ページのサンプルには `homeurl` の行もある。表の項目には定義がないが、UUID の元になる値として出てくる（下の「UUID」）。ゴーストが持つ `homeurl`（ネットワーク更新の URL）をそのまま写すとよい。
+- `homeurl` は、ゴーストが持つ `homeurl`（ネットワーク更新の URL）をそのまま写す。UUID の元になる値でもある（下の「UUID」）。
 - 項目の意味や値が確かでないときは、推測で書かず、仕様ページ（https://ukatech.shillest.net/metainfo-standard/ ）を読む。
+
+## `languages`
+
+ゴーストが対応する言語を、**英語の名前**で書く。名前は Unicode CLDR の英語の言語名にそろえる（ブラウザの `Intl.DisplayNames` が英語で返す名前と同じ）。複数は `,` で区切る。
+
+```
+languages,Japanese,English
+```
+
+| 言語 | 書く値 |
+|---|---|
+| 日本語 | `Japanese` |
+| 英語 | `English` |
+| 簡体字中国語 | `Simplified Chinese` |
+| 繁体字中国語 | `Traditional Chinese` |
+| 韓国語 | `Korean` |
+| ドイツ語 | `German` |
+| ロシア語 | `Russian` |
+| フランス語 | `French` |
+| スペイン語 | `Spanish` |
+
+- 一覧にない言語も、同じ形の英語名で自由に書ける。大文字・小文字は区別されないが、一覧のとおりに書く。
+- SSP の言語一覧にある `Chinese-Simplified`、`Chinese-Traditional` は、アプリが別名として受け付けてよいが、書くときは `Simplified Chinese`、`Traditional Chinese` にする。
+- 対応する言語は、辞書とシェルから推測せず、**作者に聞く**。
 
 ## タグ（`tags`）
 
@@ -141,7 +178,8 @@ tags,all-ages,original,female,comedy,timer
 - **年齢区分（`all-ages`、`r15`、`r18`）は 1 つだけ書く。** 書かないと「不明」で、全年齢向けとはみなされない。性的・暴力的な表現があるなら、`warning` のタグ（`sexual`、`violence` など）も添える。
 - 言語、キャラクターの人数、SHIORI の種類のように、ほかの項目やゴーストのファイルからわかることは、タグにしない。
 - 選び方: `GHOST.md`、readme、辞書（メニューの機能）から、キャラクター、雰囲気、機能を拾って案を作り、**作者に見せて決める**。年齢区分と出自（`original` か `fan-work` か）は、作者の判断が要る。迷うものは付けずに作者に聞く。
-- metainfo フォルダを持たないゴーストでも、ゴーストの `descript.txt` に `metainfo.tags` として書ける（下の「ゴーストの `descript.txt` に書き足す」）。
+- タグは、`.ukagaka/descript.txt` の `tags` に書く。ゴーストの `descript.txt` に `metainfo.tags` として書く方法は廃止された（下の「ゴーストの `descript.txt` に書き足す」）。metainfo フォルダを持たないゴーストでも、`.ukagaka/descript.txt` だけをゴーストに含めれば、タグを付けられる（ネット上の置き場所は要らない）。
+- 「タグだけ付けたい」と言われたら、`.ukagaka/descript.txt`（必須項目と `tags`）だけを作る。必須項目は `homeurl`（なければ名前）から UUID を作って埋める。あとでネット上の URL を決めると UUID が変わるので、そのときは作り直す。
 
 ## `.ukagaka/links/`
 
@@ -172,11 +210,12 @@ githubrepo,https://github.com/<owner>/<repo>
 - metainfo を持たない既存のゴーストに、あとから metainfo と UUID を付けるときも、この書き足しで足りる。
 - 既定ブランチが `master` でないリポジトリでは、`githubrepo` だけだと SSP が計算する UUID と合わない。`metainfo` も書く（上の「metainfo フォルダの置き場所」）。
 - ゴーストの `descript.txt` に `homeurl` が無いときは、UUID は `metainfo` の URL から決まる（`homeurl` は metainfo が無いときにだけ使われる）。
-- metainfo の `descript.txt` に書ける項目は、ゴーストの `descript.txt` にも、頭に `metainfo.` を付けて書ける（`metainfo.tags`、`metainfo.languages`、`metainfo.uuid_base` など）。metainfo フォルダが無いゴーストでも使える。
-  - プレフィクスのない `metainfo` は、これまでどおり metainfo フォルダの URL で、`metainfo.` で始まる項目とは別のもの。
-  - 同じ項目が何か所にもあるときは、metainfo フォルダの `descript.txt`、ゴーストの `metainfo.<項目>`、ゴーストの `<項目>`（`name`、`sakura.name`、`craftman`、`homeurl` など、もとから同じ意味の項目だけ）の順に採られる。metainfo フォルダがあるなら、そちらに書けば足りる。
-  - ゴーストの `icon`（タスクトレイのアイコン）は、metainfo の `icon`（画像のリンク）の代わりにはならない。`metainfo.icon` は使える。
-  - 値の途中に `//` を書かない。文字コードは、ゴーストの `descript.txt` の `charset` に従う。
+- metainfo の `descript.txt` に `uuid_base` を書いたら、ゴーストの `descript.txt` にも、同じ値を接頭辞のない `uuid_base` として書く（ネットにつながずに UUID を計算できるように。SSP もこれを読む）。
+- **廃止された書き方: `metainfo.` を頭に付けた項目**（`metainfo.tags`、`metainfo.languages`、`metainfo.uuid_base` など）。以前の規格は、metainfo の `descript.txt` の項目を、ゴーストの `descript.txt` に `metainfo.` を付けて書けるとしていた。今は廃止されていて、`.ukagaka/` をゴーストに含めれば足りる。
+  - **新しく書かない。** ゴーストの `descript.txt` に残っていたら、`metainfo.uuid_base` は `uuid_base` に書き直し、ほかの `metainfo.<項目>` は `.ukagaka/descript.txt` に移す。書き換えは作者に確かめてから行う。
+  - アプリは、これらの項目を読まなくてよい。プレフィクスのない `metainfo`（metainfo フォルダの URL）は、廃止されていない。
+- 項目が複数の場所にあるときは、アプリは、metainfo フォルダの `descript.txt`、ゴーストの `<項目>`（`name`、`sakura.name`、`kero.name`、`craftman`、`craftmanurl`、`homeurl` など、もとから同じ意味の項目だけ）の順に採る。ゴーストの `icon`（タスクトレイのアイコン）は、metainfo の `icon`（画像のリンク）の代わりにはならない。
+- ゴーストの `descript.txt` の文字コードは、`charset` に従う。
 
 ## UUID
 
@@ -186,7 +225,7 @@ githubrepo,https://github.com/<owner>/<repo>
 2. `.ukagaka/descript.txt` に `uuid_base` があれば、`uuidvalue` の後ろに**区切りなしでつなぐ**。
 3. `uuidvalue` を UTF-8 にして MD5 を取り、**そのバイト列**（16 進文字列ではない）を base64 にしたものが `uuid`。
 
-公式の生成ツール（https://ukatech.github.io/metainfo-standard/uuid-genner/ 。入力欄は metainfo の URL（または homeurl か名前）と `uuid_base`）と同じ計算になる。作者がブラウザで使ってもよいし、PowerShell で計算してもよい（計算したら、公式ツールの結果とも照らすとよい）。
+公式の生成ツール（https://ukatech.shillest.net/metainfo-standard/uuid-genner/ 。入力欄は metainfo の URL（または homeurl か名前）と `uuid_base`）と同じ計算になる。作者がブラウザで使ってもよいし、PowerShell で計算してもよい（計算したら、公式ツールの結果とも照らすとよい）。`homeurl` があれば、https://ukatech.shillest.net/metainfo-standard/descript-maker/ が、UUID も含めて `.ukagaka/descript.txt` の下書きを作る。
 
 ```powershell
 $value = 'https://raw.githubusercontent.com/<owner>/<repo>/<branch>/.ukagaka/' + ''   # 後ろに uuid_base をつなぐ
@@ -195,20 +234,20 @@ $md5 = [System.Security.Cryptography.MD5]::Create()
 ```
 
 - **URL の文字が 1 つ違えば UUID も変わる。** 最後の `/` の有無、ブランチ名（`master` か `main` か）を、ゴーストの `descript.txt` の `metainfo` と合わせる。
-- ローカルの完全性のため、metainfo の URL を `ghost/master/descript.txt` の `metainfo`（または `homeurl`）に書き、metainfo に `uuid_base` があれば、ゴーストの `descript.txt` にも `uuid_base` を書く。
+- ネットにつながずに UUID を計算できるよう、metainfo の URL を `ghost/master/descript.txt` の `metainfo`（または `homeurl`）に書き、metainfo に `uuid_base` があれば、ゴーストの `descript.txt` にも `uuid_base` を書く。
 - **他のゴーストの metainfo や UUID を写さない。** テンプレートから独立させるときは、`.ukagaka/` も、`uuid` も、`metainfo` の URL も、自分のものに変える（`references/standalone.md`）。URL を持たないゴーストは、同じ名前の metainfo を持つゴーストと同一とはみなされない。
 
 ## 手順
 
 1. 作者に確かめる（推測で決めない）。
    - ゴーストを公開する場所（GitHub のリポジトリの URL、デフォルトブランチの名前）。
-   - 作者名、作者の URL、対応する言語。名前、キャラクター名、`homeurl` は、`ghost/master/descript.txt` と `GHOST.md` から読み取れる。
+   - 作者名、作者の URL、対応する言語（英語の名前で書く。「`languages`」）。名前、キャラクター名、`homeurl` は、`ghost/master/descript.txt` と `GHOST.md` から読み取れる。
    - タグを付けるか。付けるなら、案を作って見せ、年齢区分と出自を決めてもらう（「タグ」）。
-   - nar に `.ukagaka/` を入れるか（決まらなければ今のまま）。
+   - `.ukagaka/` を nar とネットワーク更新に含めるか（推奨は含めること。決まらなければ今のまま。「勧め方」）。
    - プレビュー画像とアイコンの扱い。シェルの画像を使うなら、`GHOST.md` のシェルのライセンスを確かめる（改変や再配布を禁じているシェルがある。`SKILL.md` の「作業のルール」8）。画像は、作者が用意したもの、または、作者が了承した SSP のスクリーンショット（`scripts/dump-surface.ps1`）を使う。**他のゴーストの画像を持ち込まない。**
-2. `.ukagaka/descript.txt` を作り、UUID を計算して入れる。`preview/`、`icon.png`、`links/` は、作者が望むものだけ作る。
-3. `ghost/master/descript.txt` に `metainfo`（と `githubrepo`）を書き足す。書く前に作者に見せる。
-4. `scripts/check.ps1` を通す。`.narignore` を変えたときは、`scripts/build-nar.ps1 -ListOnly` で、`.ukagaka/` が思ったとおり入る・外れるかを確かめる。
+2. `.ukagaka/descript.txt` を作り、UUID を計算して入れる（作者がブラウザを使うなら、descript.txt を作るページが `homeurl` から下書きを作る）。`preview/`、`icon.png`、`links/` は、作者が望むものだけ作る。
+3. `ghost/master/descript.txt` に `metainfo`（と `githubrepo`）を書き足す。metainfo の `descript.txt` に `uuid_base` を書いたなら、`uuid_base` も書く。書く前に作者に見せる。
+4. `scripts/check.ps1` を通す。`scripts/build-nar.ps1 -ListOnly`（と、Pages で配るなら `scripts/build-site.ps1 -ListOnly`）で、`.ukagaka/` が nar と更新ファイルに入っているかを確かめる。`.narignore` を変えたときも同じ。
 5. GitHub のリポジトリには、Topics（ゴーストなら `ukagaka`、`ukagaka-ghost`、`sirefaso`、`sosiremi`）を付けることを勧める。「GitHub の Topics」のとおり、変更は作者に任せる。
 6. コミットしても、push は作者が望んだときだけ。metainfo の URL は、push してデフォルトブランチに入る（Pages などのデプロイで配るなら、デプロイが終わる）まで読めないことを伝える。
 7. push のあと、デプロイを待って、`.ukagaka/descript.txt` と `preview/sakura.png` の URL が実際に読めるか確かめる（`curl -sI <URL>` で 200 か）。デプロイ経由のときは、ここで初めて確かめられる。

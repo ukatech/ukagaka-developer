@@ -15,8 +15,10 @@
                                        one set for each balloon that install.txt bundles (balloon.directory); the balloon
                                        is not in the update files of the ghost (put its folder into .updateignore), and its
                                        descript.txt has its own "homeurl"
-      .ukagaka/                        the metainfo folder (the tracked files of .ukagaka/, as they are; keep it out of the
-                                       nar and the update files with .narignore)
+      .ukagaka/                        the metainfo folder (the tracked files of .ukagaka/, as they are. The metainfo
+                                       standard recommends putting it into the nar and the update files too, so that is
+                                       the default; it is then in the update files at the same path. This copy keeps it
+                                       published even when .narignore excludes it)
       index.html, .nojekyll            a plain page that links to the files ($IntroDir replaces it, see below)
     The introduction page of the ghost (the folder -IntroDir, "site" by default; put it into .narignore) is copied over
     the output, so its index.html replaces the plain one.
@@ -257,7 +259,8 @@ foreach ($b in $balloons) {
 }
 [IO.File]::WriteAllText((Join-Path $OutDir 'index.html'), "<!doctype html>`n<meta charset=""utf-8"">`n<title>$NarName</title>`n$links", $DevkitUtf8)
 
-# The metainfo folder is published as it is, next to the update files. Its name starts with ".", so .nojekyll is needed,
+# The metainfo folder is published as it is, next to the update files (usually it is one of the update files already, and
+# this copies the same files again; it matters when .narignore or .updateignore excludes it). Its name starts with ".", so .nojekyll is needed,
 # and actions/upload-pages-artifact has to be v3 (v4 leaves out hidden files).
 $metainfoFiles = @($files | Where-Object { $_.StartsWith('.ukagaka/', [StringComparison]::Ordinal) })
 foreach ($relative in $metainfoFiles) {

@@ -28,7 +28,7 @@
 
 ## metainfo
 
-公開の場面なので、metainfo（`.ukagaka/`）がまだ無ければ、`SKILL.md` の「ゴーストを公開するとき」のとおり一言勧める（作り方は `references/workflows/metainfo.md`）。`.ukagaka/` は nar に含めても含めなくてもよく、`.narignore` が除外しなければ入る（`-ListOnly` に出る）。
+公開の場面なので、metainfo（`.ukagaka/`）がまだ無ければ、`SKILL.md` の「ゴーストを公開するとき」のとおり一言勧める（作り方は `references/workflows/metainfo.md`）。`.ukagaka/` は、nar とネットワーク更新にも含めることが推奨されている。`.narignore` と `.updateignore` が除外しなければ入る（`-ListOnly` に出る。除外する行が無いかを確かめる）。
 
 ## 関連
 

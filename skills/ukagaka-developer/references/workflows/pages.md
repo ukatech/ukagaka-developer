@@ -28,7 +28,8 @@
    - 同梱のバルーンの `descript.txt` の `homeurl`（`<URL>/<バルーンのフォルダ名>/`）
    - SHIORI が返す `homeurl` の resource（YAYA / 里々 / 華和梨で書き方が違う。`GHOST.md` に場所が書いてある。resource は `homeurl` を返すエントリ。ゴーストの起動中はこちらが優先され、エクスプローラからの更新などでは `descript.txt` の値が使われるので、両方そろえる）
 5. **`.narignore` と `.updateignore` を整える。**
-   - nar にも更新ファイルにも入れないもの: `/site/`（紹介ページ）、`/.ukagaka/`（metainfo。入れてもよい）、`/build/`（開発用ブロックにある）、`updates2.dau`、`updates.txt`（テンプレートの `.narignore` にある）。
+   - nar にも更新ファイルにも入れないもの: `/site/`（紹介ページ）、`/build/`（開発用ブロックにある）、`updates2.dau`、`updates.txt`（テンプレートの `.narignore` にある）。
+   - `/.ukagaka/`（metainfo）は**除外しない**。規格が、nar とネットワーク更新にも含めることを推奨している。除外していなければ、`build-site.ps1` が、更新ファイルとして同じ相対パスで出力に置く（`references/workflows/metainfo.md`）。
    - **バルーンのフォルダは `.updateignore` で除外する**（例: `/<バルーンのフォルダ名>/`）。ゴーストの更新ファイルに入っていると、`build-site.ps1` が止まる。バルーンは自分の更新ファイルを持つ。
    - `.narignore` と `.updateignore` 自身は配布しない。以前の配布に入っていたなら、`delete.txt` に足して、利用者の手元から消す（`delete.txt` は更新で取得され、書かれたファイルが消される。仕様は https://ukatech.shillest.net/ukadoc-spec/dev_update.html ）。
    - 確かめる: `scripts/build-site.ps1 -ListOnly`（`only in nar` / `only in update files` に意図しないものが無いか）。

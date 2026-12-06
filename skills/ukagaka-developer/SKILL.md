@@ -79,7 +79,7 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 | 「SHIORI を最新にして」 | `references/workflows/update-shiori.md` |
 | 「このゴーストの決まりを自動で確かめたい」「トークの書き方のチェックを足したい」「同じ間違いを繰り返さないようにしたい」 | `references/workflows/custom-checks.md` |
 | 「自分のゴーストを作りたい」「テンプレート（サンプル）から独立させたい」 | `references/workflows/new-ghost.md` |
-| 「metainfo を付けたい」「`.ukagaka` フォルダを作って」「ゴーストキャプターさくらに載せたい」「GitHub に公開したい」 | `references/workflows/metainfo.md` |
+| 「metainfo を付けたい」「`.ukagaka` フォルダを作って」「ゴーストにタグを付けたい」「UUID を作りたい」「ゴーストキャプターさくらに載せたい」「GitHub に公開したい」 | `references/workflows/metainfo.md` |
 | 「旧キットを外して」「tools フォルダを片付けたい」「開発キットからスキルに移したい」 | `references/workflows/migrate-from-devkit.md` |
 | 「里々のログを見たい」「ログ受信ウインドウを開いて」 | `references/commands.md`（`scripts/log-window.ps1`） |
 | 「スキルを更新して」「ukagaka-developer を最新にして」 | `references/workflows/update-skill.md` |
@@ -145,7 +145,7 @@ YAYA の関数の戻り値や、里々・華和梨の関数の細かい挙動は
 
 ## ゴーストを公開するとき
 
-ゴーストを GitHub で公開する話になったら（リポジトリを作る、GitHub Actions を設定する、nar をリリースする、テンプレートから独立させる）、Web アプリ向けの情報 **metainfo**（デフォルトブランチのルートの `.ukagaka/`）を付けることを、一言**勧める**。GitHub 以外で公開するときも、付けられるなら付けるとよいと、軽くほのめかす。nar には含めても含めなくてもよい。断られたら、それ以上は勧めない。作り方は `references/workflows/metainfo.md`。
+ゴーストを GitHub で公開する話になったら（リポジトリを作る、GitHub Actions を設定する、nar をリリースする、テンプレートから独立させる）、Web アプリ向けの情報 **metainfo**（ゴーストのフォルダの直下と、デフォルトブランチのルートの `.ukagaka/`）を付けることを、一言**勧める**。GitHub 以外で公開するときも、付けられるなら付けるとよいと、軽くほのめかす。`.ukagaka/` は、nar とネットワーク更新にも含めることが推奨されている（既定の `.narignore` のままなら含まれる）。断られたら、それ以上は勧めない。作り方は `references/workflows/metainfo.md`。
 
 ## AI を使ったゴースト制作の約束
 
