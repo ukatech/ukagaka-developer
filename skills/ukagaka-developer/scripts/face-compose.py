@@ -15,9 +15,21 @@ What it does:
      images already agree. Outside the changed area the result is the base, pixel for pixel,
      and the alpha is always the base's.
 
+With --part it writes, instead of the whole surface, only the face part: the new face with the
+blend weight as its alpha, transparent elsewhere. Its top left is the top left of the base, and
+the fully transparent columns on the right and rows at the bottom are cut off, so surfaces.txt
+lays it over the base at 0,0 (element0,overlay,<base>,0,0 / element1,overlay,<part>,0,0).
+The part only covers opaque pixels of the base, so SSP shows the same picture (within 1 level).
+
+--erase takes alpha away from the face (a grayscale image whose top left is the top left of the
+base: 255 erases, 0 keeps). Keep a hand correction of the result as such a mask, so that it
+survives when the face is composed again; a correction painted on the output is lost then.
+
 Usage (paths relative to the current folder; run it in the ghost root):
   python <scripts>/face-compose.py <generated.png> --head 40,20,176,176 --face 131,102,58,50 --out shell/master/surface26.png
+  ... --part --out shell/master/face26.png   write the face part for element (see above)
   ... --extra 138,56,26,28        also allow an ellipse x,y,w,h (a sweat drop or an anger mark outside the face)
+  ... --erase <mask.png>          take the face away where the mask is white
   ... --base shell/master/surface0.png   (default)
 
 It prints one line of JSON: shift (pixels the registration moved the image; 0.2 or less is
@@ -64,7 +76,7 @@ def numbers(text, count, name):
     return v
 
 
-def compose(src_path, base_path, head, face, extra, thr=22.0, speck=4, feather=1.5):
+def compose(src_path, base_path, head, face, extra, erase=None, thr=22.0, speck=4, feather=1.5):
     base8 = np.asarray(Image.open(base_path).convert('RGBA'))
     H, W = base8.shape[:2]
     alpha = base8[..., 3].astype(np.float32)
@@ -134,10 +146,21 @@ def compose(src_path, base_path, head, face, extra, thr=22.0, speck=4, feather=1
     edge = cv2.GaussianBlur(cv2.erode(allowed.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32),
                             (0, 0), 1.0) * allowed
     a = np.minimum(a, edge)
-    out = np.clip(a[..., None] * gen + (1 - a[..., None]) * base + 0.5, 0, 255)
-    res = np.dstack([out, alpha]).astype(np.uint8)
-    res = np.where((a > 0.002)[..., None], res, base8)
-    res[..., 3] = base8[..., 3]
+    erased = np.zeros((H, W), np.float32)
+    if erase is not None:
+        em = np.asarray(Image.open(erase).convert('L'), np.float32) / 255
+        eh, ew = min(H, em.shape[0]), min(W, em.shape[1])
+        erased[:eh, :ew] = em[:eh, :ew]
+        a = a * (1 - erased)
+
+    # the face part: the blend weight as alpha. Laid over the base, it gives the result below.
+    a8 = np.where(a > 0.002, np.clip(a * 255 + 0.5, 0, 255), 0).astype(np.uint8)
+    rgb = np.where((a8 > 0)[..., None], np.clip(gen + 0.5, 0, 255), 0).astype(np.uint8)
+    part = np.dstack([rgb, a8])
+    res = np.asarray(Image.alpha_composite(Image.fromarray(base8, 'RGBA'), Image.fromarray(part, 'RGBA')))
+    ys, xs = np.nonzero(a8)
+    if len(xs):
+        part = part[:ys.max() + 1, :xs.max() + 1]  # keep the top left at 0,0; cut the right and the bottom
 
     changed = np.abs(res.astype(int) - base8.astype(int)).max(axis=2) > 0
     ys, xs = np.nonzero(changed)
@@ -145,14 +168,15 @@ def compose(src_path, base_path, head, face, extra, thr=22.0, speck=4, feather=1
     def lum(x):
         return x[..., :3].astype(np.float32) @ lw
 
-    ghost = allowed & (lum(base) < lum(gen) - 35) & (lum(res) < lum(gen) - 20)
+    # lines of the base left on purpose (--erase) are not counted
+    ghost = allowed & (erased == 0) & (lum(base) < lum(gen) - 35) & (lum(res) < lum(gen) - 20)
     info = {
         'ecc': round(float(cc), 4),
         'shift': [round(float(warp[0, 2]) / Z, 2), round(float(warp[1, 2]) / Z, 2)],
         'changed': [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())] if len(xs) else None,
         'ghost_px': int(ghost.sum()),
     }
-    return res, info
+    return res, part, info
 
 
 def main():
@@ -162,6 +186,9 @@ def main():
     ap.add_argument('--face', required=True, help='cx,cy,rx,ry: center and radii of the ellipse the face may change in')
     ap.add_argument('--extra', action='append', default=[], help='x,y,w,h: an ellipse also allowed to change')
     ap.add_argument('--base', default=os.path.join('shell', 'master', 'surface0.png'))
+    ap.add_argument('--erase', help='grayscale image (top left = top left of the base): 255 takes the face away there')
+    ap.add_argument('--part', action='store_true',
+                    help='write only the face part for element (laid over the base at 0,0), not the whole surface')
     ap.add_argument('--out', required=True)
     ap.add_argument('--force', action='store_true', help='overwrite --out')
     a = ap.parse_args()
@@ -175,9 +202,14 @@ def main():
     face = numbers(a.face, 4, 'face')
     extra = [numbers(e, 4, 'extra') for e in a.extra]
 
-    res, info = compose(a.generated, a.base, head, face, extra)
-    Image.fromarray(res, 'RGBA').save(a.out)
+    if a.erase and not os.path.isfile(a.erase):
+        raise SystemExit('not found: %s' % a.erase)
+
+    res, part, info = compose(a.generated, a.base, head, face, extra, erase=a.erase)
+    Image.fromarray(part if a.part else res, 'RGBA').save(a.out)
     info = dict({'out': a.out}, **info)
+    if a.part:
+        info['part'] = [int(part.shape[1]), int(part.shape[0])]
     print(json.dumps(info))
     if info['ecc'] < 0 or max(abs(info['shift'][0]), abs(info['shift'][1])) > 1 or info['ghost_px'] > 10:
         sys.exit(2)
