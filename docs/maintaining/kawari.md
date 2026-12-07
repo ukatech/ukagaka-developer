@@ -5,9 +5,9 @@
 ## 対象は Phase 9（と、Phase 7 の 7 互換モード）
 
 - スクリプトは `shiori.dll` が Phase 9 のゴーストだけを扱う。Phase 9 は Phase 8 の辞書をそのまま動かせるので、Phase 8 のゴーストは `update-shiori.ps1` で `shiori.dll` を差し替えて対象にする（doctor の `KAWARI Phase 9` が required）。Phase 8.2.x の dll を直接扱わない理由: 応答が常に Shift_JIS、診断の書式が違う（9.2.0 で `ファイル(行): error K-E0028: 本文` にそろった）、UTF-8 の辞書を読まない。
-- Phase 7（`kawari.ini` があり `kawarirc.kis` が無い）は、9.3.0 以降の 7 互換モードで、辞書を書き換えずに動く。`Get-DevkitKawariMode`（`scripts/shiori/kawari/lib.ps1`）が `kawari7` / `kawari9` を見分け、`Get-DevkitKawariRcName` が最初に読むファイル（`kawari.ini` / `kawarirc.kis`）を返す。スクリプトが使う最低の版は **9.3.1**（`$DevkitKawari7MinimumVersion`。9.3.0 は SHIORI/2.x だけに答え、tamacs.exe は 3.0 を送る）。9.3.3 で resource の Reference が届く。kosui.exe も 9.3.1 以降でないと、`kawari.ini` を辞書として読んで何も見つけない（診断が空で通ってしまう）ので、`Invoke-DevkitKosuiCheck` と check-dic が版を確かめる。Phase 6 以前は対象外。
+- Phase 7（`kawari.ini` があり `kawarirc.kis` が無い）は、9.3.0 以降の 7 互換モードで、辞書を書き換えずに動く。`Get-DevkitKawariMode`（`scripts/shiori/kawari/lib.ps1`）が `kawari7` / `kawari9` を見分け、`Get-DevkitKawariRcName` が最初に読むファイル（`kawari.ini` / `kawarirc.kis`）を返す。スクリプトが使う最低のバージョンは **9.3.1**（`$DevkitKawari7MinimumVersion`。9.3.0 は SHIORI/2.x だけに答え、tamacs.exe は 3.0 を送る）。9.3.3 で resource の Reference が届く。kosui.exe も 9.3.1 以降でないと、`kawari.ini` を辞書として読んで何も見つけない（診断が空で通ってしまう）ので、`Invoke-DevkitKosuiCheck` と check-dic がバージョンを確かめる。Phase 6 以前は対象外。
 - 判別: `shiori.dll` はほかの SHIORI も使う名前なので、`$DevkitShioriTable` の `Marker`（`kawarirc.kis` か `kawari.ini` のどちらか）があるときだけ華和梨とみなす。
-- 版: Phase 9（8.2.9 から）はファイルのバージョン情報を持つ。無いものは 8.2.8 以前で、多くは UPX で圧縮されていて中の `KAWARI.kdt/x.y.z` も読めない。`Get-DevkitKawariVersion` は「Phase 9 より前」とだけ言う。
+- バージョン: Phase 9（8.2.9 から）はファイルのバージョン情報を持つ。無いものは 8.2.8 以前で、多くは UPX で圧縮されていて中の `KAWARI.kdt/x.y.z` も読めない。`Get-DevkitKawariVersion` は「Phase 9 より前」とだけ言う。
 
 ## 2 つの道具
 
@@ -20,9 +20,9 @@
 | 副作用 | 安全モード: ファイルを書かない、SAORI の実体を作らない、Direct SSTP をしない。`=kis` は実行する | 一時コピーで動かす。SAORI は本当に動く |
 | 診断 | `--format json`（常に UTF-8） | 一時コピーの `logfile` |
 
-- kosui.exe は `scripts/tools.json` の `kosui`（`"shiori": "kawari"`、`"version": "latest"`、`"asset": "kawari-*.zip"`、`"minimumVersion": "9.2.0"`）。`setup.ps1` は、`shiori` の付いたツールを、そのゴーストのときだけ取る（`-Tool` で名前を挙げれば、どのゴーストでも取る）。アセット名に版が入るので、`Get-DevkitLatestReleaseAsset` はワイルドカードを受け付ける。zip は中身とダウンロードを比べられないので、入れた kosui.exe のファイルのバージョンと、リリースのタグ（`v9.2.0`）を比べて、古ければ入れ直す。
+- kosui.exe は `scripts/tools.json` の `kosui`（`"shiori": "kawari"`、`"version": "latest"`、`"asset": "kawari-*.zip"`、`"minimumVersion": "9.2.0"`）。`setup.ps1` は、`shiori` の付いたツールを、そのゴーストのときだけ取る（`-Tool` で名前を挙げれば、どのゴーストでも取る）。アセット名にバージョンが入るので、`Get-DevkitLatestReleaseAsset` はワイルドカードを受け付ける。zip は中身とダウンロードを比べられないので、入れた kosui.exe のファイルのバージョンと、リリースのタグ（`v9.2.0`）を比べて、古ければ入れ直す。
 - kosui の `--check` の text 出力はコンソールのコードページ（CP932）なので使わない。`--format json` を使う。`file` は、引数で相対パスを渡した rcfile（`kawarirc.kis`）は相対、そこから `load` したファイルは絶対パスで来る（`ConvertTo-DevkitKawariPath` が両方をゴーストのルートからの相対にする）。終了コードは 0 なし / 1 警告のみ / 2 エラー / 3 実行できない。
-- kosui は引数を ANSI のコードページで読むので、`check-dic.ps1 -Event` が組み立てる `--eval` は ASCII だけを受け付ける。`--eval` の結果は出力されない（診断だけ）。イベントは、本体と同じく `cleartree System.Request` / `System.Response` のあとで `System.Request.ID` などを入れ、`$(get System.Callback.OnGET)` を評価する（`${}` だとコールバックの単語が 1 つしか選ばれない）。
+- kosui は引数を ANSI のコードページで読むので、`check-dic.ps1 -Event` が組み立てる `--eval` は ASCII だけを受け付ける。`--eval` の結果は出力されない（診断だけ）。イベントは本体と同じく `cleartree System.Request` / `System.Response` のあとで `System.Request.ID` などを入れ、`$(get System.Callback.OnGET)` を評価する（`${}` だとコールバックの単語が 1 つしか選ばれない）。
 - `check-dic.ps1` は `--no-lint` で動かし、K-W2xxx は `lint.ps1` だけが出す（`check.ps1` で同じものを 2 度出さない）。
 - 対話モードの kosui（`--check` なし）は使わない。安全モードではなく、稼動中のゴーストに接続しうるうえ、非 ASCII の入力が化け、エラーも出ない。
 
@@ -46,8 +46,8 @@
 
 ## 文字コード
 
-- Phase 9 は、辞書を「BOM があるか、全体が UTF-8 として正しければ UTF-8、そうでなければ Shift_JIS」として読む。古いゴーストの辞書はほとんど Shift_JIS（CRLF）。エージェントのファイル編集は UTF-8 前提なので、Shift_JIS のファイルに UTF-8 の行を足すと、ファイル全体が Shift_JIS として読まれて足した行が化ける。
-- doctor の `UTF-8 dictionaries` は、`Get-DevkitKawariDictionaryFiles`（`kawarirc.kis`、ほかの `*.kis`、そこからリテラルの名前で `load` されるファイルを再帰的に。コメント行は除く。`${}` で組み立てた名前は追えない）の中の Shift_JIS のファイルを挙げる。
+- Phase 9 は辞書を「BOM があるか、全体が UTF-8 として正しければ UTF-8、そうでなければ Shift_JIS」として読む。古いゴーストの辞書はほとんど Shift_JIS（CRLF）。エージェントのファイル編集は UTF-8 前提なので、Shift_JIS のファイルに UTF-8 の行を足すと、ファイル全体が Shift_JIS として読まれて足した行が化ける。
+- doctor の `UTF-8 dictionaries` は `Get-DevkitKawariDictionaryFiles`（`kawarirc.kis`、ほかの `*.kis`、そこからリテラルの名前で `load` されるファイルを再帰的に。コメント行は除く。`${}` で組み立てた名前は追えない）の中の Shift_JIS のファイルを挙げる。
 - `convert-utf8.ps1` は、Shift_JIS → UTF-8 → Shift_JIS で元のバイト列に戻ることを確かめてから、BOM なしの UTF-8 で書く。BOM を付けないのは、暗号化した行（`!KAWA0000` / `!KAWA0001`）が、BOM の無いファイルでは Shift_JIS として復号されるため（付けると壊れる）。変換の前後で `check-dic.ps1` と `lint.ps1` の出力が同じになることを、CLDSP2+（Shift_JIS の辞書 9 個）で確かめた。
 - `templates/kawari/editorconfig` は、辞書（`*.kis`、`*.txt`）に `charset` を指定しない（エディタに Shift_JIS のファイルを UTF-8 で保存させないため）。
 

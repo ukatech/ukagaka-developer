@@ -22,7 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-image-mcp.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-image-mcp.ps1 -Register  （Claude Code に user スコープで登録もする）
 ```
 
-Claude Code 以外のエージェントでは、表示された `node <パス>\server.mjs` を、そのエージェントの MCP の設定に stdio のサーバーとして書く。
+Claude Code 以外のエージェントでは表示された `node <パス>\server.mjs` を、そのエージェントの MCP の設定に stdio のサーバーとして書く。
 
 API キーは、**作者が自分のターミナルで**保存する（会話には貼らない）。
 

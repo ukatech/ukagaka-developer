@@ -46,14 +46,14 @@
 | `ghost/master/satori_conf.txt` | 里々の初期設定。**`＊初期化`（システム変数の初期値）と `＠SAORI`（SAORI の登録）だけが有効** |
 | `ghost/master/dic*.txt` | **ゴーストの辞書本体。主に編集するのはここ**。`dic` で始まり `.txt` で終わるファイルがファイル名の順にすべて読まれる（サブフォルダは `＄辞書フォルダ` で指定したときだけ） |
 | `ghost/master/replace.txt` / `replace_after.txt` | 辞書の読み込み時の置換 / 応答を返す直前の置換（`置換前<タブ>置換後`） |
-| `ghost/master/satori.dll` | SHIORI 本体（Unicode 版は ssu を内蔵している）。`scripts/update-shiori.ps1` 以外で差し替えない。旧版のゴーストには `saori/ssu.dll` が残っていることもある（`references/satori/update.md`） |
+| `ghost/master/satori.dll` | SHIORI 本体（Unicode 版は ssu を内蔵している）。`scripts/update-shiori.ps1` 以外で差し替えない。旧バージョンのゴーストには `saori/ssu.dll` が残っていることもある（`references/satori/update.md`） |
 | `ghost/master/satori_license.txt` | `satori.dll` のライセンス。`satori.dll` を同梱する限り残す |
 | `ghost/master/satorite.exe` ほか | 里々の補助ツール（さとりて）と説明文書。**編集しない**。更新は `scripts/update-shiori.ps1` |
 | `ghost/master/saori/` | SAORI の DLL（`＠SAORI` で登録する）。ssu は内蔵なので要らない |
 
 実行時に作られるもの（編集もコミットもしない）: `ghost/master/satori_savedata.txt` と `satori_savebackup.txt`（変数の保存先。ゴーストの終了時に里々が書く。暗号化を有効にしたときは `.sat`）、`ghost/master/profile/`、`shell/master/profile/`。
 
-`scripts/check-dic.ps1` と `scripts/shiori.ps1` は、`ghost/master` の一時コピーで里々を動かすので、実行してもこのフォルダに `satori_savedata.txt` などは残らない。
+`scripts/check-dic.ps1` と `scripts/shiori.ps1` は `ghost/master` の一時コピーで里々を動かすので、実行してもこのフォルダに `satori_savedata.txt` などは残らない。
 
 ## 華和梨のゴースト
 

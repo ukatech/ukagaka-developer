@@ -29,9 +29,9 @@ allowed-tools:
 
 # ukagaka-developer
 
-伺か（ukagaka）のゴーストを、AI と一緒に作る・直すためのスキル。対応する SHIORI は **YAYA**、**里々（SATORI）**、**華和梨（KAWARI）Phase 9**（Phase 8 の辞書はそのまま Phase 9 で動くので、`shiori.dll` を差し替えて扱う。`kawarirc.kis` が無く `kawari.ini` がある Phase 7 のゴーストも、`shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで動くので扱う。Phase 6 以前は対象外）。作者（ユーザー）は創作に集中し、決まった作業（環境の準備、チェック、動作確認、nar の作成、SHIORI の更新）はこちらで引き受ける。
+伺か（ukagaka）のゴーストを、AI と一緒に作る・直すためのスキル。対応する SHIORI は YAYA、里々（SATORI）、華和梨（KAWARI）Phase 9。華和梨は、Phase 8 の辞書がそのまま Phase 9 で動くので、`shiori.dll` を差し替えて扱う。`kawarirc.kis` が無く `kawari.ini` がある Phase 7 のゴーストも、`shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで動くので扱う。Phase 6 以前は対象外。作者（ユーザー）は創作に集中し、決まった作業（環境の準備、チェック、動作確認、nar の作成、SHIORI の更新）はこちらで引き受ける。
 
-作者は、スキルの名前もコマンドも知らない。「〜して」という普通の言葉で頼まれる。何ができるかを聞かれたときや、準備を終えたときは、「〜と頼んでください」の形で例を示す。
+作者はスキルの名前もコマンドも知らない。「〜して」という普通の言葉で頼まれる。何ができるかを聞かれたときや、準備を終えたときは、「〜と頼んでください」の形で例を示す。
 
 ## このスキルのフォルダ
 
@@ -55,8 +55,8 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 
 1. **ゴーストのルートの `GHOST.md` を読む。** ゴーストの名前、キャラクターと使えるサーフェス、ライセンス、辞書の構成、トークの書き方など、このゴースト固有の情報はそこにある。無い、または先頭に `<!-- devkit:ghost-template -->` が残っている（まだ書かれていない）ときは、`references/workflows/setup.md` に沿って、辞書とシェルを読んで下書きすることを作者に提案する。
 2. **`scripts/doctor.ps1` を実行する**（何も変更しない）。ゴーストのルートと SHIORI（YAYA、里々、華和梨）、足りないもの、直し方が出る。`required` が足りなければ、ほかの作業の前に `references/workflows/setup.md` を提案する。
-3. **SHIORI を確かめる。** doctor が表示する。以降、辞書を書く・直すときは、SHIORI に合わせて **`references/yaya/dictionary.md`、`references/satori/dictionary.md`、`references/kawari/dictionary.md` のどれかを先に読む**。3 つは、文法も、トークの書き方も、拾えるエラーも別物。華和梨で `KAWARI Phase 9` が missing なら、`shiori.dll` が古い（Phase 8 以前。Phase 7 のゴーストでは 9.3.1 より前）ので、ほかの作業の前に `references/kawari/update.md` による更新を提案する。doctor が「a Phase 7 ghost」と表示したら、辞書の書き方も確かめ方も別なので、`references/kawari/dictionary.md` の「Phase 7 のゴースト」を読む。`UTF-8 dictionaries` が missing なら、辞書が Shift_JIS なので、編集の前に `references/kawari/dictionary.md` の「文字コード」を読む。
-4. doctor の `old development kit` が missing なら、ゴーストに**旧 AI 開発キット**（`tools/`、`docs/agents/`、`DEVKIT-GUIDE.md` など）が残っている。このスキルと同時に使うと、エージェントに 2 組の指示が届いてしまうので、`references/workflows/migrate-from-devkit.md` による移行を提案する（作者の確認を取ってから）。
+3. **SHIORI を確かめる。** doctor が表示する。以降、辞書を書く・直すときは、SHIORI に合わせて `references/yaya/dictionary.md`、`references/satori/dictionary.md`、`references/kawari/dictionary.md` のどれかを先に読む。3 つは文法も、トークの書き方も、拾えるエラーも別物。華和梨で `KAWARI Phase 9` が missing なら、`shiori.dll` が古い（Phase 8 以前。Phase 7 のゴーストでは 9.3.1 より前）ので、ほかの作業の前に `references/kawari/update.md` による更新を提案する。doctor が「a Phase 7 ghost」と表示したら、辞書の書き方も確かめ方も別なので、`references/kawari/dictionary.md` の「Phase 7 のゴースト」を読む。`UTF-8 dictionaries` が missing なら、辞書が Shift_JIS なので、編集の前に `references/kawari/dictionary.md` の「文字コード」を読む。
+4. doctor の `old development kit` が missing なら、ゴーストに旧 AI 開発キット（`tools/`、`docs/agents/`、`DEVKIT-GUIDE.md` など）が残っている。このスキルと同時に使うと、エージェントに 2 組の指示が届いてしまうので、`references/workflows/migrate-from-devkit.md` による移行を提案する（作者の確認を取ってから）。
 
 ## こう頼まれたら
 
@@ -86,25 +86,25 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 
 ## 作業のルール
 
-1. **辞書や `ghost/master/` の設定を変更したら、必ず `scripts/check-dic.ps1` を通す。** エラーが残ったゴーストは、YAYA では緊急モードで起動してほとんど話さなくなり、里々と華和梨では辞書が正しく読み込まれない。`scripts/check.ps1` は、`check-dic`、シェルのチェック、`lint` を順に行う（`shell/` を変更したら `scripts/check-shell.ps1` も通す）。SHIORI ごとの違い:
+1. **辞書や `ghost/master/` の設定を変更したら、必ず `scripts/check-dic.ps1` を通す。** エラーが残ったゴーストは、YAYA では緊急モードで起動してほとんど話さなくなり、里々と華和梨では辞書が正しく読み込まれない。`scripts/check.ps1` は、`check-dic`、シェルのチェック、`lint` を順に行う（`shell/` を変更したら `scripts/check-shell.ps1` も通す）。SHIORI ごとの違いは次のとおり。
    - 里々の `lint.ps1`（satori.dll Mc206-1 以降）は、辞書を実行せずに、書き方の誤りと飛び先・名前の書き間違いを全部探す。`check-dic.ps1` が通った後に行う。
-   - 華和梨の `check-dic.ps1` と `lint.ps1` は、kosui.exe（`scripts/setup.ps1` が入れる）の安全モードで調べる。Phase 7 のゴーストの単語は静的に調べられないので、次の 2 で動かして確かめる。
-2. **辞書の関数やトークを書いたり直したりしたら、`scripts/shiori.ps1` で実際に呼び出して**、返すスクリプトと実行時のエラー（存在しない関数の呼び出しなど。読み込みのチェックでは見つからない）を確かめる。ファイルの書き込み、外部プログラムの実行、**SAORI の呼び出し**をする関数やトークは、本当に動く（SAORI の中には、画面を塗りつぶすものもある）。中身を読んで、作者に断ってから呼ぶ。
+   - 華和梨の `check-dic.ps1` と `lint.ps1` は kosui.exe（`scripts/setup.ps1` が入れる）の安全モードで調べる。Phase 7 のゴーストの単語は静的に調べられないので、次の 2 で動かして確かめる。
+2. **辞書の関数やトークを書いたり直したりしたら、`scripts/shiori.ps1` で実際に呼び出して**、返すスクリプトと実行時のエラー（存在しない関数の呼び出しなど。読み込みのチェックでは見つからない）を確かめる。ファイルの書き込み、外部プログラムの実行、SAORI の呼び出しをする関数やトークは、本当に動く（SAORI の中には、画面を塗りつぶすものもある）。中身を読んで、作者に断ってから呼ぶ。
 3. **SSP で動かして確かめるときは、先に `scripts/run-ssp.ps1` で試験用の SSP（readonly）を立ててから** `scripts/sstp.ps1` で送る。立てていないと、作者がふだん使っている SSP（9801）に送ってしまう。表示される SSP のエラーログ（終了コード 2）と、再生で解釈できなかったタグ（`[GHOST/Script]`）も直す（`references/workflows/try-in-ssp.md`）。
-4. 仕様（さくらスクリプトのタグ、SHIORI イベントの名前と Reference、YAYA の関数、里々の関数、`descript.txt` や `surfaces.txt` の項目）を**推測で書かない**。確かでないときは、下の「仕様を調べる」で確かめる。
+4. 仕様（さくらスクリプトのタグ、SHIORI イベントの名前と Reference、YAYA の関数、里々の関数、`descript.txt` や `surfaces.txt` の項目）を**推測で書かない**。確かでないときは下の「仕様を調べる」で確かめる。
 5. 文字コードは UTF-8（BOM なし）、改行は LF、辞書のインデントは YAYA がタブ、里々は行頭の指定の位置にタブ（`.editorconfig` と、SHIORI の `dictionary.md`）。元からある文書（`readme.txt` など）の文字コードは変えない。**Shift_JIS の辞書（古い華和梨のゴーストに多い）は、UTF-8 前提の道具で編集しない**（`references/kawari/dictionary.md` の「文字コード」）。
 6. **編集しないもの**: SHIORI 本体（`yaya.dll`、`satori.dll`、`satorite.exe`、華和梨の `shiori.dll`）、華和梨の暗号化した辞書（`.kaw` など。元の辞書を直して暗号化し直す）、YAYA のシステム辞書（`ghost/master/dic/system/` または `ghost/master/system/`。変更が必要なら上流の yaya-dic に提案する）、実行時に作られるファイル（`yaya_variable.cfg`、`satori_savedata.*`、`profile/` など）。SHIORI 本体とシステム辞書の更新は、`references/workflows/update-shiori.md` の手順で行う。
 7. 既存のトークや作者が書いた台詞を、頼まれていないのに大量に書き換えたり消したりしない。未使用の関数、変数、単語群が見つかっても、報告するだけにする。
-8. シェルの画像は、`GHOST.md` でライセンスを確かめるまで編集しない（改変を禁じているシェルがある）。画像の編集には `scripts/image.ps1` を使う（書き出すのは 32bit RGBA PNG）。
+8. シェルの画像は `GHOST.md` でライセンスを確かめるまで編集しない（改変を禁じているシェルがある）。画像の編集には `scripts/image.ps1` を使う（書き出すのは 32bit RGBA PNG）。
 9. **作者の確認を取ってから行うこと**: アプリのインストール、SSP へのゴーストのインストール、SHIORI やスキルの更新、旧キットの除去、リリース、ネットワーク更新ファイルのアップロードなど、手元のファイル編集を超える操作。upstream（親リポジトリ）への PR は、作者が明示的に許可するまで一切しない。
-10. `scripts/` の外から ukagaka-developer のスクリプトを書き換えない。足したい機能は、ゴーストの側に自分のスクリプトとして置くか（点検なら `.github/ghost-checks.json` に登録すると、`check.ps1` と GitHub Actions に組み込める。`references/workflows/custom-checks.md`）、https://github.com/ukatech/ukagaka-developer に提案する。ゴーストの側に PowerShell のスクリプトを置くときは、Windows PowerShell 5.1 でも動くように書き、**ASCII 文字だけで書く**（BOM のないファイルに日本語を書くと 5.1 で文字化けする）。
+10. `scripts/` の外から ukagaka-developer のスクリプトを書き換えない。足したい機能はゴーストの側に自分のスクリプトとして置くか（点検なら `.github/ghost-checks.json` に登録すると、`check.ps1` と GitHub Actions に組み込める。`references/workflows/custom-checks.md`）、https://github.com/ukatech/ukagaka-developer に提案する。ゴーストの側に PowerShell のスクリプトを置くときは、Windows PowerShell 5.1 でも動くように書き、**ASCII 文字だけで書く**（BOM のないファイルに日本語を書くと 5.1 で文字化けする）。
 
 ## 仕様を調べる
 
 さくらスクリプトのタグ、SHIORI イベントの名前と Reference、YAYA の関数、里々の関数、華和梨の文法と KIS コマンド、各種設定ファイルの項目は、推測で書かず、次の順で確かめる。
 
 1. **MCP サーバー `ukagaka-doc`**（UKADOC、SSP ヘルプ、YAYA docs、里々 docs、華和梨 docs などを検索できるオンラインのサーバー。URL は `https://ssp.shillest.net/ukadoc/mcp`）。Claude Code ではプラグインに入っている（初回に承認が要る）。ほかのエージェントでは、そのツールの MCP 設定に HTTP（Streamable HTTP）のサーバーとして登録する。
-   - `search_docs` は、クエリ全体を 1 つの部分文字列として探す。**スペースを含まない単語 1 つ**を投げる（`OnSurfaceRestore`、`\q`、`選択肢`、`REPLACE` のように。さくらスクリプトは `\q` とバックスラッシュ付きで）。「文字列 置換」のような複数語や自然文は 0 件になる。
+   - `search_docs` は、クエリ全体を 1 つの部分文字列として探す。スペースを含まない単語 1 つを投げる（`OnSurfaceRestore`、`\q`、`選択肢`、`REPLACE` のように。さくらスクリプトは `\q` とバックスラッシュ付きで）。「文字列 置換」のような複数語や自然文は 0 件になる。
    - 絞り込みは語を足さず、`source`（`ukadoc` / `ssp_help` / `yaya_docs` / `satori_docs` / `kawari_docs`。このスキルの対象外だが、`aosora_wiki`（蒼空）、`minato_docs`（湊）、`pasta_docs`（Pasta）もある）と `category` で行う。0 件は「存在しない」ではなく「引き方が違う」ことが多い。短い語に分解し、日本語の説明語、英語のタグ名、上位概念の 3 方向から引く。
    - 本文は `get_doc` で読む（`search_docs` の summary は冒頭だけ）。MCP の内容は定期的なスナップショットで、各ソースの最新の更新が反映されていないことがある。
 2. **一次資料を読む。**
@@ -128,7 +128,7 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 
 YAYA の関数の戻り値や、里々・華和梨の関数の細かい挙動は、調べたうえで、`scripts/shiori.ps1 -Eval` でこのゴーストの dll に実際に評価させて確かめられる（`references/yaya/commands.md`、`references/satori/commands.md`、`references/kawari/commands.md`）。
 
-調べものは、小さく速いモデルのサブエージェントに任せるとよい（Claude Code のプラグインには `ukagaka-researcher` が入っている）。
+調べものは小さく速いモデルのサブエージェントに任せるとよい（Claude Code のプラグインには `ukagaka-researcher` が入っている）。
 
 ## 資料
 
@@ -139,19 +139,22 @@ YAYA の関数の戻り値や、里々・華和梨の関数の細かい挙動は
 | `references/commands.md` | スクリプトの一覧、終了コード、ゴーストのルートと SSP の探し方、ホームフォルダ |
 | `references/yaya/commands.md`、`references/satori/commands.md`、`references/kawari/commands.md` | SHIORI ごとの `check-dic` `shiori` `lint` `update-shiori` の使い方 |
 | `references/image-editing.md` | `scripts/image.ps1` の操作の一覧 |
+| `references/face-compose.md` | `scripts/face-compose.py`（生成した顔を立ち絵に貼る任意の道具）の使い方。手順は `references/workflows/add-expression.md` |
+| `references/metainfo-format.md` | metainfo（`.ukagaka/`）の書式、UUID の計算。勧め方と手順は `references/workflows/metainfo.md` |
+| `references/yaya/system-dic-restructure.md` | YAYA の古い構成のシステム辞書を、今の yaya-dic の構成に再編する手順。更新の手順は `references/yaya/update.md` |
 | `references/layout.md` | ゴーストのディレクトリ構成。どのファイルが何をするか、実行時に作られるもの |
 | `references/standalone.md` | テンプレートから独立させるとき、配布する前に変えるものの一覧 |
 | `references/ai-guidelines.md` | AI を使ったゴースト制作のガイドラインと、AI がやりがちな失敗 |
 
 ## ゴーストを公開するとき
 
-ゴーストを GitHub で公開する話になったら（リポジトリを作る、GitHub Actions を設定する、nar をリリースする、テンプレートから独立させる）、Web アプリ向けの情報 **metainfo**（ゴーストのフォルダの直下と、デフォルトブランチのルートの `.ukagaka/`）を付けることを、一言**勧める**。GitHub 以外で公開するときも、付けられるなら付けるとよいと、軽くほのめかす。`.ukagaka/` は、nar とネットワーク更新にも含めることが推奨されている（既定の `.narignore` のままなら含まれる）。断られたら、それ以上は勧めない。作り方は `references/workflows/metainfo.md`。
+ゴーストを GitHub で公開する話になったら（リポジトリを作る、GitHub Actions を設定する、nar をリリースする、テンプレートから独立させる）、Web アプリ向けの情報 metainfo（ゴーストのフォルダの直下と、デフォルトブランチのルートの `.ukagaka/`）を付けることを、一言勧める。GitHub 以外で公開するときも、付けられるなら付けるとよいと、軽くほのめかす。`.ukagaka/` は、nar とネットワーク更新にも含めることが推奨されている（既定の `.narignore` のままなら含まれる）。断られたら、それ以上は勧めない。作り方は `references/workflows/metainfo.md`。
 
 ## AI を使ったゴースト制作の約束
 
-伺かは、作者が手作りしたゴーストを配り合う文化の上に成り立っている。詳しくは `references/ai-guidelines.md`。要点:
+伺かは、作者が手作りしたゴーストを配り合う文化の上に成り立っている。詳しくは `references/ai-guidelines.md`。要点は次のとおり。
 
-- 他のゴーストの台詞、シェル画像、辞書を、コピーしたり言い換えたりして持ち込まない。参考にしてよいのは、公開されている仕様と、このゴースト自身の辞書（元にしたテンプレートやサンプルゴーストを含む）だけ。
+- 他のゴーストの台詞、シェル画像、辞書を、コピーしたり言い換えたりして持ち込まない。参考にしてよいのは公開されている仕様と、このゴースト自身の辞書（元にしたテンプレートやサンプルゴーストを含む）だけ。
 - 実在の人物を模したキャラクターを作らない。AI の側から既存のキャラクターを持ち込まない。
 - 生成したトークは、作者が読んで確かめてから公開するものとして書く。数を増やすための大量生成はしない。
 - 画像生成 AI でシェルの絵（表情など）を描かせるのは、作者がはっきり了承したときだけ（`references/workflows/add-expression.md`）。
@@ -159,4 +162,4 @@ YAYA の関数の戻り値や、里々・華和梨の関数の細かい挙動は
 
 ## 里々で発展的な処理をするとき
 
-選択肢やメニュー、一覧表示などの画面づくり、好感度のような仕組みが里々で実現できるかの判断、動作の検証といった、このスキルの資料だけでは足りない発展的な処理には、第三者のスキル **ukagaka-satori-helper**（MIT License、https://github.com/earlduant/ukagaka-satori-helper ）が役に立つ。このスキルには同梱されていない。入っていないときは、使うかどうかと導入を作者に提案し、了承を得てから入れる（Claude Code: `claude plugin marketplace add earlduant/ukagaka-satori-helper` のあと `claude plugin install ukagaka-satori-helper --scope project`。Codex など: GitHub から ZIP を取得し、`skills/ukagaka-satori-helper/` を `.agents/skills/` に置く）。どちらも入れたときも、上の「作業のルール」は変わらない。
+選択肢やメニュー、一覧表示などの画面づくり、好感度のような仕組みが里々で実現できるかの判断、動作の検証といった、このスキルの資料だけでは足りない発展的な処理には、第三者のスキル ukagaka-satori-helper（MIT License、https://github.com/earlduant/ukagaka-satori-helper ）が役に立つ。このスキルには同梱されていない。入っていないときは、使うかどうかと導入を作者に提案し、了承を得てから入れる（Claude Code: `claude plugin marketplace add earlduant/ukagaka-satori-helper` のあと `claude plugin install ukagaka-satori-helper --scope project`。Codex など: GitHub から ZIP を取得し、`skills/ukagaka-satori-helper/` を `.agents/skills/` に置く）。どちらも入れたときも、上の「作業のルール」は変わらない。

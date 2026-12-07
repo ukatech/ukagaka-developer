@@ -11,9 +11,9 @@
 3. 華和梨のゴースト（`ghost/master/kawarirc.kis` か、Phase 7 の `kawari.ini` がある）なら、`scripts/setup.ps1 -Tool kosui` で kosui.exe を取る（ほかの SHIORI では何もしない）。
 4. `scripts/check-dic.ps1 -Ci -GhostRoot $GITHUB_WORKSPACE`。`-Ci` で、エラーが GitHub Actions の注釈（アノテーション）になる。
 
-- 里々（satori.dll Mc206-1 以降）の静的検査 ShioriLint を CI でも行うなら、`scripts/lint.ps1 -Ci -GhostRoot $GITHUB_WORKSPACE` の手順を足す（error は注釈になり、終了コード 1。warning も失敗にするなら `-Strict`）。テンプレートには入れていない: 既存のゴーストが、辞書の error で急に失敗するため。華和梨の静的検査も同じ `scripts/lint.ps1 -Ci`（指摘は warning の注釈。失敗にするなら `-Strict`）。
+- 里々（satori.dll Mc206-1 以降）の静的検査 ShioriLint を CI でも行うなら、`scripts/lint.ps1 -Ci -GhostRoot $GITHUB_WORKSPACE` の手順を足す（error は注釈になり、終了コード 1。warning も失敗にするなら `-Strict`）。テンプレートには入れていない: 既存のゴーストが辞書の error で急に失敗するため。華和梨の静的検査も同じ `scripts/lint.ps1 -Ci`（指摘は warning の注釈。失敗にするなら `-Strict`）。
 - **Windows のランナー（`windows-latest`）で動かす**。tamacs.exe を、ランナーに入っている .NET Framework の `csc.exe` でビルドして、`yaya.dll` / `satori.dll`（32 ビット）を読み込むため。華和梨の kosui.exe も Windows の実行ファイル。
-- スキルは `main` の最新を取るので、スキルが更新されると、ゴーストを変えなくてもチェックの内容が変わる。固定したいときは、clone に `--branch <タグまたはブランチ>` を付ける（今のところ、リポジトリにタグは無いので、コミットを固定するなら `git clone` のあとに `git -C ... checkout <SHA>`）。
+- スキルは `main` の最新を取るので、スキルが更新されると、ゴーストを変えなくてもチェックの内容が変わる。固定したいときは clone に `--branch <タグまたはブランチ>` を付ける（今のところ、リポジトリにタグは無いので、コミットを固定するなら `git clone` のあとに `git -C ... checkout <SHA>`）。
 - `scripts/check-dic.ps1` は GitHub の API を使わない（華和梨の `setup.ps1 -Tool kosui` は使う。`GITHUB_TOKEN` があれば使う）。`update-shiori.ps1` などを CI で動かすときは、API の回数制限を避けるため `GITHUB_TOKEN` を環境変数に渡す（スクリプトが使う）。
 
 ## ゴースト固有の点検
@@ -35,7 +35,7 @@
 
 ## nar の自動リリース
 
-旧キットの `auto_release.yml` は、push のたびに**既存のリリースとタグをすべて消して**作り直す作りだった。残したいリリースがあるゴーストでは、そのまま使わない。作り直すなら、nar を作る手順を次のようにする。
+旧キットの `auto_release.yml` は push のたびに**既存のリリースとタグをすべて消して**作り直す作りだった。残したいリリースがあるゴーストでは、そのまま使わない。作り直すなら、nar を作る手順を次のようにする。
 
 ```yaml
       - name: get ukagaka-developer

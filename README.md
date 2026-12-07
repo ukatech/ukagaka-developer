@@ -1,6 +1,6 @@
 # ukagaka-developer
 
-伺か（ukagaka）のゴーストを、AI と一緒に作る・直す・動かして確かめる・配布するための**スキル**です。対応する SHIORI は **YAYA**、**里々（SATORI）**、**華和梨（KAWARI）Phase 9**（Phase 8 のゴーストは、`shiori.dll` を Phase 9 に差し替えて扱えます。Phase 7 のゴースト〔`kawari.ini`〕も、`shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで扱えます）。
+伺か（ukagaka）のゴーストを、AI と一緒に作る・直す・動かして確かめる・配布するための**スキル**です。対応する SHIORI は YAYA、里々（SATORI）、華和梨（KAWARI）Phase 9 です。華和梨の Phase 8 のゴーストは `shiori.dll` を Phase 9 に差し替えて扱えます。Phase 7 のゴースト〔`kawari.ini`〕も、`shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで扱えます。
 
 日本語で「トークを書いて」「エラーを直して」「SSP で動かして見せて」と頼むだけで、AI が次のことをします。
 
@@ -46,7 +46,7 @@ claude plugin install ukagaka-developer --scope project
 | `claude plugin uninstall ukagaka-developer --scope project` | 消す。入れたときと同じ `--scope` を渡す |
 | `claude plugin marketplace remove ukagaka-developer` | 配布元の登録も消す |
 
-プラグインには、スキルのほか、仕様調査用のサブエージェント（`ukagaka-researcher`）と、仕様検索 MCP（`ukagaka-doc`。初回に承認を求められます）が入っています。
+プラグインにはスキルのほか、仕様調査用のサブエージェント（`ukagaka-researcher`）と、仕様検索 MCP（`ukagaka-doc`。初回に承認を求められます）が入っています。
 
 Claude Code に頼んでも入れられます。
 
@@ -80,7 +80,7 @@ github の ukatech/ukagaka-developer を、このプロジェクトに入れて
 
 置いたら、**いったん終了して開き直します**。開き直してから、ゴーストのことを何か頼んでみてください。`references\` を読みにいく様子が見えれば、読み込まれています。
 
-仕様検索 MCP（`https://ssp.shillest.net/ukadoc/mcp`、HTTP / Streamable HTTP）と調査用のエージェントは、プラグインでだけ自動で入ります。ほかのツールでは、使うツールの設定に登録してください（`agents/ukagaka-researcher.md` は、サブエージェントの定義として使えます）。
+仕様検索 MCP（`https://ssp.shillest.net/ukadoc/mcp`、HTTP / Streamable HTTP）と調査用のエージェントは、プラグインでだけ自動で入ります。ほかのツールでは使うツールの設定に登録してください（`agents/ukagaka-researcher.md` は、サブエージェントの定義として使えます）。
 
 ゴーストのフォルダの `.agents/` や `.claude/`、`GHOST.md` などの開発用のファイルと、`.github/`、`.gitignore`、`.editorconfig` などのリポジトリ用のファイルは、nar に入りません（`.narignore` の開発用ブロックが除外します。下の「ゴーストの側に残るもの」）。
 
@@ -116,7 +116,7 @@ yaya.dll を更新して
 
 ## 許可の確認を減らす
 
-Claude Code は、スクリプトを実行するたびに許可を確認します。このスキルは、読み取り専用のスクリプト（`doctor`、`check`、`check-dic`、`check-shell`、`lint`、`shiori`、`dump-surface`、`ssp-log`、`image info` / `image view`）を、`SKILL.md` の `allowed-tools` で許可していますが、**許可されるのは、スキルを使っているターンの間だけ**です（次のメッセージで切れます）。毎回の確認が煩わしいときは、次のどちらかを使います。
+Claude Code はスクリプトを実行するたびに許可を確認します。このスキルは、読み取り専用のスクリプト（`doctor`、`check`、`check-dic`、`check-shell`、`lint`、`shiori`、`dump-surface`、`ssp-log`、`image info` / `image view`）を、`SKILL.md` の `allowed-tools` で許可していますが、**許可されるのは、スキルを使っているターンの間だけ**です（次のメッセージで切れます）。毎回の確認が煩わしいときは、次のどちらかを使います。
 
 - Claude Code に `/fewer-permission-prompts` を実行させる（よく使う読み取りだけのコマンドを、`.claude/settings.json` の許可リストに足してくれます）。
 - `.claude/settings.json`（そのゴーストだけ）か `~/.claude/settings.json`（すべて）の `permissions.allow` に、規則を足す。プラグインのフォルダはバージョンごとに変わるので、`*` でパスを受けます。
@@ -136,7 +136,7 @@ Claude Code は、スクリプトを実行するたびに許可を確認しま�
 }
 ```
 
-`shiori.ps1` は、辞書の関数やトークを実際に実行します。ファイルの書き込み、外部プログラムの実行、SAORI の呼び出しをするものは、本当に動くので、許可に加えるかは、そのつもりで決めてください。旧 AI 開発キットは、`.claude/settings.json` で `tools/*.ps1` を許可していました。移行（下）でその許可は消えるので、必要ならここで足し直します。
+`shiori.ps1` は、辞書の関数やトークを実際に実行します。ファイルの書き込み、外部プログラムの実行、SAORI の呼び出しをするものは、本当に動くので、許可に加えるかは、そのつもりで決めてください。旧 AI 開発キットは `.claude/settings.json` で `tools/*.ps1` を許可していました。移行（下）でその許可は消えるので、必要ならここで足し直します。
 
 ## 更新
 
@@ -145,9 +145,9 @@ Claude Code は、スクリプトを実行するたびに許可を確認しま�
 | Claude Code のプラグイン | `claude plugin marketplace update ukagaka-developer` のあと `claude plugin update ukagaka-developer`。マーケットプレイスの自動更新を有効にしていれば、起動後に自動で更新されます。更新したら Claude Code を再起動 |
 | フォルダのコピー | AI に「スキルを更新して」と頼む（`scripts/update-skill.ps1`）。または ZIP を落とし直して置き換える |
 
-**プラグインを自動で更新するには**: Claude Code で `/plugin` を開き、**Marketplaces** タブで `ukagaka-developer` を選んで、**Enable auto-update** を選びます（外部のマーケットプレイスは、初期状態ではオフです）。次の起動から、バックグラウンドで GitHub の最新に更新されます。動いているセッションは読み込み済みの版のままで、`Plugin updated: ukagaka-developer · Run /reload-plugins to apply` と出たら `/reload-plugins` か再起動で反映します。
+**プラグインを自動で更新するには**: Claude Code で `/plugin` を開き、**Marketplaces** タブで `ukagaka-developer` を選んで、**Enable auto-update** を選びます（外部のマーケットプレイスは、初期状態ではオフです）。次の起動から、バックグラウンドで GitHub の最新に更新されます。動いているセッションは読み込み済みのバージョンのままで、`Plugin updated: ukagaka-developer · Run /reload-plugins to apply` と出たら `/reload-plugins` か再起動で反映します。
 
-このスキルには**バージョン番号がありません**。更新は GitHub の最新のコミットを追います。変更内容は、コミット履歴で見られます。`yaya.dll` や `satori.dll`、華和梨の `shiori.dll` と kosui.exe の版は、スキルに書かれていません。「YAYA を更新して」「里々を更新して」「華和梨を更新して」で、そのときの最新リリースを取ります。
+このスキルには**バージョン番号がありません**。更新は GitHub の最新のコミットを追います。変更内容はコミット履歴で見られます。`yaya.dll` や `satori.dll`、華和梨の `shiori.dll` と kosui.exe のバージョンは、スキルに書かれていません。「YAYA を更新して」「里々を更新して」「華和梨を更新して」で、そのときの最新リリースを取ります。
 
 ## 旧 AI 開発キットからの移行
 
@@ -163,7 +163,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <スキルのフォルダ>\s
 ```
 
 - 旧キットが入れたまま変えていないファイルだけを消します。作者が変えたファイルは残して知らせます。
-- 消す・書き換えるファイルは、先にゴーストの外（`%LOCALAPPDATA%\ukagaka-developer\backups\`）に退避します。git の無い（nar をインストールした）フォルダでも戻せます。
+- 消す・書き換えるファイルは先にゴーストの外（`%LOCALAPPDATA%\ukagaka-developer\backups\`）に退避します。git の無い（nar をインストールした）フォルダでも戻せます。
 - `GHOST.md`、辞書、シェルには触りません。
 - 旧キットの `.claude/settings.json` が許可していた `tools/*.ps1` の実行は、なくなります（上の「許可の確認を減らす」）。
 - 詳しくは `skills/ukagaka-developer/references/workflows/migrate-from-devkit.md`。
@@ -187,7 +187,7 @@ docs/maintaining/      このスキル自身を直す人のための資料
 tests/                 リポジトリの検査（check-repo.ps1）
 ```
 
-スキルを直す・育てる人は、`docs/maintaining/MAINTAINING.md` を読んでください。
+スキルを直す・育てる人は `docs/maintaining/MAINTAINING.md` を読んでください。
 
 ## ライセンス
 

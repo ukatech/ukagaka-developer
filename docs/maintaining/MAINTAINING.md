@@ -8,8 +8,8 @@ konnoyayame（YAYA）と POST_and_KOMAINU（里々）のそれぞれにあった
 
 - **ゴーストの外に置く。** ゴーストのフォルダには何もコピーしない。ゴーストに置くのは、ゴーストのものである `GHOST.md`、短い `AGENTS.md` / `CLAUDE.md`、`.narignore` などだけ（`templates/`）。
 - **SHIORI に依存しない部分は 1 つにする。** SSP、シェル、nar、画像、SSTP は共通（`scripts/` 直下と `scripts/lib/`、共通の `references/`）。SHIORI に依存する部分は `scripts/shiori/<yaya|satori|kawari>/` と `references/<yaya|satori|kawari>/` に分ける。
-- **公式情報にリンクする。** 仕様の詳細（さくらスクリプト、YAYA の関数、里々の関数）は、複製せず、`ukagaka-doc` MCP と公式サイトに誘導する。複製した情報は古くなる。スキルに書くのは、手順、落とし穴、そして「どの資料を読むか」。
-- **更新を追える形にする。** `plugin.json` と `marketplace.json` に `version` を書かない（下の「更新」）。変わりやすい事実（dll の版、SSP の最新版）は文書に書かず、スクリプトが実行時に GitHub から調べる。
+- **公式情報にリンクする。** 仕様の詳細（さくらスクリプト、YAYA の関数、里々の関数）は、複製せず、`ukagaka-doc` MCP と公式サイトに誘導する。複製した情報は古くなる。スキルには手順、落とし穴と、どの資料を読むかを書く。
+- **更新を追える形にする。** `plugin.json` と `marketplace.json` に `version` を書かない（下の「更新」）。変わりやすい事実（dll のバージョン、SSP の最新バージョン）は文書に書かず、スクリプトが実行時に GitHub から調べる。
 
 ## 構成
 
@@ -20,20 +20,20 @@ agents/ukagaka-researcher.md                    仕様調査（haiku）。プラ
 skills/ukagaka-developer/                       ← コピー導入では、このフォルダだけが配られる。自己完結させる
   SKILL.md                                      入口。500 行以下。allowed-tools に読み取り専用のスクリプトを許可
   scripts/                                      共通のスクリプト。shiori/<id>/ に SHIORI 固有のもの
-  references/                                   引く資料。workflows/ と、共通、yaya/、satori/
+  references/                                   引く資料。workflows/ と、共通、yaya/、satori/、kawari/
   templates/                                    ゴーストに足すファイルの元（GHOST.md、narignore など）
   mcp/gpt-image/                                任意の画像生成 MCP（Node.js）。setup-image-mcp.ps1 がホームフォルダへ写して動かす
 docs/maintaining/                               この文書と実装メモ
 tests/check-repo.ps1                            リポジトリの検査（CI でも走る）
 ```
 
-- **`skills/ukagaka-developer/` の外のファイルを、スクリプトや資料から参照しない。** コピー導入では外が無い。
-- **スキルのフォルダには書き込まない。** プラグインの更新で置き換わり（`${CLAUDE_PLUGIN_ROOT}` は版ごとに変わる）、コピー導入でも `update-skill.ps1` が置き換える。書き込む先はホームフォルダ（`Get-DevkitHome`）。
+- **`skills/ukagaka-developer/` の外のファイルを、スクリプトや資料から参照しない。** コピー導入では外が無い。リポジトリの `README.md` を案内したいときは、パスではなく GitHub の URL（https://github.com/ukatech/ukagaka-developer ）で指す。
+- **スキルのフォルダには書き込まない。** プラグインの更新で置き換わり（`${CLAUDE_PLUGIN_ROOT}` はバージョンごとに変わる）、コピー導入でも `update-skill.ps1` が置き換える。書き込む先はホームフォルダ（`Get-DevkitHome`）。
 
 ## ゴーストのルートとホームフォルダ
 
 - すべてのスクリプトは `lib/common.ps1` を読み、`Initialize-DevkitConsole` を呼ぶ。これがゴーストのルート（`$DevkitRoot`）を決める: `-GhostRoot`、環境変数 `UKADEV_GHOST_ROOT`、作業フォルダとその親の順に `ghost/master/descript.txt` を探す。スクリプトは `[string]$GhostRoot` のパラメーターを持つ（`Initialize-DevkitConsole` が呼び出し元のスコープから読む）。ゴーストの無い場所でも動くスクリプトは `-NoGhost`。
-- `SHIORI` ごとに分かれるスクリプト（`check-dic`、`shiori`、`lint`、`update-shiori`）は、`scripts/` 直下の窓口が `Resolve-DevkitShioriScript` で `scripts/shiori/<id>/` の同名のスクリプトを探し、`& $target.Path @args` で引数をそのまま渡す。**`@args` でなければならない**: `$args` だけが、`-Run` のようなスイッチを名前付きの引数として保つ。配列を別の変数に入れて渡すと、`-Run` が位置引数の文字列になる。
+- `SHIORI` ごとに分かれるスクリプト（`check-dic`、`shiori`、`lint`、`update-shiori`）は、`scripts/` 直下の窓口が `Resolve-DevkitShioriScript` で `scripts/shiori/<id>/` の同名のスクリプトを探し、`& $target.Path @args` で引数をそのまま渡す。**`@args` でなければならない**: `$args` だけが `-Run` のようなスイッチを名前付きの引数として保つ。配列を別の変数に入れて渡すと、`-Run` が位置引数の文字列になる。
 - ホームフォルダは `UKADEV_HOME`、なければ `%LOCALAPPDATA%\ukagaka-developer`。ビルドした exe（`bin/`）、`local.json`（SSP の場所）、移行のバックアップ（`backups/`）。ゴーストのフォルダに何も増やさないので、nar とネットワーク更新に混ざらない。
 - 一時ファイルは OS の一時フォルダの `ukagaka-developer/`（SSP の試験用セッション、画像の出力）。
 
@@ -50,20 +50,21 @@ tests/check-repo.ps1                            リポジトリの検査（CI �
 
 ## 新しい SHIORI を足す
 
-YAYA、里々、華和梨の 3 つに対応している。足すときは、次の形をそろえる（`tests/check-repo.ps1` が一部を確かめる）。
+YAYA、里々、華和梨の 3 つに対応している。足すときは次の形をそろえる（`tests/check-repo.ps1` が一部を確かめる）。
 
 1. `scripts/lib/common.ps1` の `$DevkitShioriTable` に `Id`、`Dll`、`Name`、`Marker` を足す（`Marker` は、華和梨の `shiori.dll` のように、ほかの SHIORI と同じ dll の名前を使うときに、横にあるはずのファイル（配列で、どれか 1 つがあればよい。`kawarirc.kis` と、Phase 7 の `kawari.ini`）。`$DevkitShioriSupported` の文も直す。
 2. `scripts/shiori/<id>/` に、`lib.ps1`（`Invoke-DevkitTamacs`、`Add-DevkitShioriDoctorItems`、`Invoke-DevkitShioriSetup`、`Get-DevkitShioriNarProblem`、`$DevkitTamacsPurpose`。`check.ps1` に `-Run` を渡したいときは `$DevkitCheckDicRunArgument` も）、`check-dic.ps1`、`shiori.ps1`、`update.ps1`（あれば `lint.ps1`）。
-   - 各スクリプトの始まり（`GhostDir` の解決、dll の確認、tamacs.exe / kosui.exe の確認）は `scripts/lib/shiori-common.ps1` の `Resolve-DevkitShioriGhostDir` と `Get-DevkitShioriTool`、SHIORI リクエストの組み立ては `New-DevkitShioriRequest` を使う。`update.ps1` の作業フォルダ、ダウンロードと SHA256 の確認、zip の展開、置換と巻き戻しは `scripts/lib/update-common.ps1`（`New-DevkitWorkDir`、`Save-DevkitReleaseAsset`、`Expand-DevkitZipFile`、`Install-DevkitFiles`、`Invoke-DevkitDictionaryCheck`）を使う。SHIORI ごとに違うのは、`-Eval` の意味、読み込みに使う道具、版の体系、ログのパターンだけにする。
-3. `templates/<id>/`（`GHOST.md`、`narignore`、`gitattributes`、`editorconfig`）。`scripts/lib/ghost-files.ps1` の `Get-DevkitStarterFiles` が使う。`GHOST.md` の見出しは、ほかの SHIORI のものと同じにする（`tests/check-repo.ps1` が確かめる）。
+   - 各スクリプトの始まり（`GhostDir` の解決、dll の確認、tamacs.exe / kosui.exe の確認）は `scripts/lib/shiori-common.ps1` の `Resolve-DevkitShioriGhostDir` と `Get-DevkitShioriTool`、SHIORI リクエストの組み立ては `New-DevkitShioriRequest` を使う。`update.ps1` の作業フォルダ、ダウンロードと SHA256 の確認、zip の展開、置換と巻き戻しは `scripts/lib/update-common.ps1`（`New-DevkitWorkDir`、`Save-DevkitReleaseAsset`、`Expand-DevkitZipFile`、`Install-DevkitFiles`、`Invoke-DevkitDictionaryCheck`）を使う。SHIORI ごとに違うのは、`-Eval` の意味、読み込みに使う道具、バージョンの体系、ログのパターンだけにする。
+3. `templates/<id>/`（`GHOST.md`、`narignore`、`gitattributes`、`editorconfig`）。`scripts/lib/ghost-files.ps1` の `Get-DevkitStarterFiles` が使う。`GHOST.md` の見出しはほかの SHIORI のものと同じにする（`tests/check-repo.ps1` が確かめる）。
 4. `references/<id>/`（`dictionary.md`、`check.md`、`commands.md`、`update.md`）。`SKILL.md` の「こう頼まれたら」と「資料」に行を足す。
 5. `agents/ukagaka-researcher.md` と `SKILL.md` の「仕様を調べる」に、そのSHIORIの公式資料を足す。
 
 ## 資料の書き方
 
 - `SKILL.md` は 500 行以下にし、詳しいことは `references/` に置く。`references/` から別の資料を指すときは、スキルのフォルダからの相対パス（`references/yaya/check.md`）で書く。
-- `references/workflows/` に手順書を足したら、`SKILL.md` の「こう頼まれたら」の表にも行を足す。作者の言い回しは、その文書の「使うとき」とそろえる。想定している作者は、コーディングエージェントに不慣れで、自然な言葉で頼む。スラッシュコマンドは前提にしない。
-- 特定のゴースト（konnoyayame の「ややめ」、POST_and_KOMAINU の「ポスト」など）に固有のことを書かない。固有のことは、そのゴーストの `GHOST.md` に書く。
+- `references/workflows/` に手順書を足したら、`SKILL.md` の「こう頼まれたら」の表にも行を足す。作者の言い回しはその文書の「使うとき」とそろえる。想定している作者はコーディングエージェントに不慣れで、自然な言葉で頼む。スラッシュコマンドは前提にしない。
+- 特定のゴースト（konnoyayame の「ややめ」、POST_and_KOMAINU の「ポスト」など）に固有のことを書かない。固有のことはそのゴーストの `GHOST.md` に書く。
+- 詳しい書式や使い方は、手順書（`references/workflows/`）に詰め込まず、`references/` 直下の資料（`metainfo-format.md`、`face-compose.md`）や、SHIORI ごとの文書（`references/yaya/system-dic-restructure.md`）に分ける。手順書には手順と判断を書き、分けた資料は `SKILL.md` の「資料」の表に行を足す。
 - 公式情報は変わる。例: 里々の仕様書は `ukatech.github.io/satori-docs/` から `ukatech.shillest.net/satori-docs/` に移った。UKADOC は `ssp.shillest.net/ukadoc/` 以下から、`ukatech.shillest.net/ukadoc-spec/`（仕様）と `ukatech.shillest.net/ukadoc-ssp/`（SSP の資料）に再編された（古い URL は、移動先で 404 になる整形後のパスへ 301 で飛ばされるので読めない。2026 年 11 月に確認した。読める形は `ukatech.shillest.net/ukadoc-spec/<名前>.html`）。MCP のエンドポイント `ssp.shillest.net/ukadoc/mcp` だけは、いまも使える（2026 年 11 月に確認）ので、そのままにしている。URL は `SKILL.md`、`agents/ukagaka-researcher.md`、`references/` にあるので、変わったら `tests/check-repo.ps1` の URL の検査と合わせて直す。外部 URL をまとめて確かめるときは、文書から URL を拾って `curl -sL -o /dev/null -w '%{http_code}'` で見る（`-L` を付けて、移動先まで確かめる。301 のまま 200 と思い込まない）。
 
 ## 旧 AI 開発キットとの互換
@@ -74,9 +75,9 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは、次�
 
 ## 更新（プラグイン）
 
-- `plugin.json` と `marketplace.json` に **`version` を書かない**。書くと、書き換えない限り、利用者は更新を受け取れない（Claude Code は、マニフェストの `version`、マーケットプレイスの `version`、なければ git のコミット SHA の順で版を決め、版が同じなら更新しない）。書かなければ、コミットのたびに新しい版になり、`claude plugin update` と自動更新で届く。
-- コピー導入の利用者は、`scripts/update-skill.ps1`（GitHub の既定ブランチの最新コミットを取る。取ったコミットは、スキルのフォルダの `.installed-from` に書かれる）で更新する。
-- したがって、**既定ブランチの先頭は、いつでも利用者に届く**。壊れたまま push しない。大きな変更は、ブランチで確かめてから入れる。
+- `plugin.json` と `marketplace.json` に **`version` を書かない**。書くと、書き換えない限り、利用者は更新を受け取れない（Claude Code は、マニフェストの `version`、マーケットプレイスの `version`、なければ git のコミット SHA の順でバージョンを決め、バージョンが同じなら更新しない）。書かなければ、コミットのたびに新しいバージョンになり、`claude plugin update` と自動更新で届く。
+- コピー導入の利用者は `scripts/update-skill.ps1`（GitHub の既定ブランチの最新コミットを取る。取ったコミットは、スキルのフォルダの `.installed-from` に書かれる）で更新する。
+- したがって、**既定ブランチの先頭はいつでも利用者に届く**。壊れたまま push しない。大きな変更はブランチで確かめてから入れる。
 - `claude plugin validate .` で、マニフェストと同梱物（`.mcp.json`、`agents/`、`skills/`）を確かめる（Claude Code v2.1.281 以降の検査）。
   - 「No version specified」の警告は、意図したもの（上の理由）。アイコンとプライバシーポリシー URL の警告は、Anthropic のディレクトリに登録するときのもので、いまは対象外。
 
@@ -86,14 +87,14 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは、次�
 
 | ファイル | 中身 |
 |---|---|
-| `ssp.md` | SSTP（Owned SSTP）、SSP のログ、SSP の版の扱い、使っている機能（`GetStatus`、`Option: strict`、`dumpballoon`、`--dump-error-log`、`--offline-tool`）、試験用 SSP（`scripts/run-ssp.ps1`） |
+| `ssp.md` | SSTP（Owned SSTP）、SSP のログ、SSP のバージョンの扱い、使っている機能（`GetStatus`、`Option: strict`、`dumpballoon`、`--dump-error-log`、`--offline-tool`）、試験用 SSP（`scripts/run-ssp.ps1`） |
 | `dump-surface.md` | `scripts/dump-surface.ps1` と `--offline-dump` の `--dump-surface-list`、`--dump-animation`、`--dump-bind` |
 | `image.md` | `scripts/image.ps1` と `scripts/lib/image.cs`、`scripts/lib/image-engine.ps1`（コンパイルとキャッシュ、自前の PNG の読み書き、SSP の透過の扱い） |
 | `tamacs.md` | tamacs.exe（`scripts/lib/tamacs.cs`）のビルドと、tamac との違い、`-r` と `scripts/shiori.ps1`、ログ受信ウインドウ tamacsw.exe |
-| `update-yaya.md` | `scripts/shiori/yaya/update.ps1` のシステム辞書（yaya-dic）の取得と置き換え、yaya.dll の版の選び方 |
-| `update-satori.md` | `scripts/shiori/satori/update.ps1` の satori.zip の取得と、版の選び方 |
+| `update-yaya.md` | `scripts/shiori/yaya/update.ps1` のシステム辞書（yaya-dic）の取得と置き換え、yaya.dll のバージョンの選び方 |
+| `update-satori.md` | `scripts/shiori/satori/update.ps1` の satori.zip の取得と、バージョンの選び方 |
 | `satori-check.md` | 里々の `check-dic` と `shiori` の実装（一時コピー、ShioriEcho、ログの読み方） |
-| `kawari.md` | 華和梨の実装（kosui `--check` と tamacs.exe `--no-loghandler` の使い分け、一時コピーに足すログとフック、`shiori.dll` の版、文字コード、`update.ps1`） |
+| `kawari.md` | 華和梨の実装（kosui `--check` と tamacs.exe `--no-loghandler` の使い分け、一時コピーに足すログとフック、`shiori.dll` のバージョン、文字コード、`update.ps1`） |
 | `ignore.md` | `.narignore` / `.updateignore` の解釈（`scripts/lib/ignore.ps1`） |
 | `pages.md` | `scripts/build-site.ps1` と `templates/github/auto_deploy.yml`（Pages 配布、旧 homeurl の凍結版） |
 | `face.md` | 表情の差し替え（`references/workflows/add-expression.md`）の任意の道具: `scripts/face-compose.py`（Python と OpenCV）と、`mcp/gpt-image/`（画像生成 MCP）と `scripts/setup-image-mcp.ps1` |
@@ -104,7 +105,7 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは、次�
 
 1. `powershell -NoProfile -ExecutionPolicy Bypass -File tests/check-repo.ps1`: 構文（5.1 でも）、ASCII、`SKILL.md` と文書が指すパスの実在、`allowed-tools` のパス、SHIORI の部品の形。
 2. YAYA のゴースト（konnoyayame）と、里々のゴースト（POST_and_KOMAINU）と、華和梨のゴースト（Shift_JIS の辞書のもの、Phase 8 の `shiori.dll` のもの、`kawari.ini` の Phase 7 のものも）の**コピー**で、`scripts/doctor.ps1`、`scripts/check.ps1`、`scripts/shiori.ps1 -Eval`、`scripts/update-shiori.ps1 -DryRun`、`scripts/build-nar.ps1 -ListOnly` が動く。Windows PowerShell 5.1 と `pwsh` の両方で。環境変数 `UKADEV_HOME` を一時フォルダにして、利用者のホームフォルダを汚さない。
-3. 移行のシナリオ（コピーの上で）:
+3. 移行のシナリオ（コピーの上で）を試す。
    - 旧キットの入ったゴーストに `migrate-from-devkit.ps1`（ドライラン）→ `-Apply`。旧キットのファイルが消え、`AGENTS.md` / `CLAUDE.md` がスタブになり、`.narignore` が書き換わり、`doctor.ps1` の `old development kit` が ok になる。
    - `AGENTS.md` を手で変えたもの、`tools/` に作者のスクリプトがあるもの、`.claude/settings.json` に作者の許可があるもの、`tools/local.json` があるものでは、変えたファイルが残り、`settings.json` は編集に留まり、SSP の場所が `local.json` に移る。
    - `.git` の無いフォルダ（nar をインストールしたもの）でも動く。

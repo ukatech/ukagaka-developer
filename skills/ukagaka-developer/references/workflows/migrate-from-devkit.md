@@ -1,6 +1,6 @@
 # 旧 AI 開発キットからの移行
 
-konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」は、`tools/`、`docs/agents/`、`AGENTS.md`、`CLAUDE.md`、`DEVKIT-GUIDE.md`、`.claude/`、`.mcp.json`、`.github/workflows/auto_check.yml` をゴーストの中にコピーする方式だった。このスキルは、同じ機能を**ゴーストの外**に置く。ゴーストに残すのは、ゴーストのものである `GHOST.md` と、短い `AGENTS.md` / `CLAUDE.md` だけ。
+konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」は、`tools/`、`docs/agents/`、`AGENTS.md`、`CLAUDE.md`、`DEVKIT-GUIDE.md`、`.claude/`、`.mcp.json`、`.github/workflows/auto_check.yml` をゴーストの中にコピーする方式だった。このスキルは同じ機能を**ゴーストの外**に置く。ゴーストに残すのは、ゴーストのものである `GHOST.md` と、短い `AGENTS.md` / `CLAUDE.md` だけ。
 
 ## 使うとき
 
@@ -26,11 +26,11 @@ konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」
 | `*.devkit-new`、`*.yaya-dic-new` | 変えず、知らせる（`LEFTOVER`） |
 | `GHOST.md`、辞書、シェル、`README.md` | 一切触らない |
 
-消す・書き換えるファイルは、先に**ゴーストの外**（ホームフォルダの `backups/<ゴースト名>-<日時>/`）に退避される。git の無い（nar をインストールした）フォルダでも元に戻せる。
+消す・書き換えるファイルは先に**ゴーストの外**（ホームフォルダの `backups/<ゴースト名>-<日時>/`）に退避される。git の無い（nar をインストールした）フォルダでも元に戻せる。
 
 ## 手順
 
-0. **先にこのスキルを使える状態にしておく**（この手順書もスクリプトも、スキルの一部）。Claude Code: `claude plugin marketplace add ukatech/ukagaka-developer` のあと `claude plugin install ukagaka-developer --scope project`（そのゴーストだけ）か `--scope user`。入れたら Claude Code を終了して開き直す。Codex、Antigravity など: スキルのフォルダ（`skills/ukagaka-developer/`）を `.agents/skills/ukagaka-developer/` にコピーする（`README.md`）。コピーした場所は、`.narignore` の開発用ブロック（手順 3 が書く）が nar から除外する。
+0. **先にこのスキルを使える状態にしておく**（この手順書もスクリプトも、スキルの一部）。Claude Code: `claude plugin marketplace add ukatech/ukagaka-developer` のあと `claude plugin install ukagaka-developer --scope project`（そのゴーストだけ）か `--scope user`。入れたら Claude Code を終了して開き直す。Codex、Antigravity など: スキルのフォルダ（`skills/ukagaka-developer/`）を `.agents/skills/ukagaka-developer/` にコピーする（導入の案内は https://github.com/ukatech/ukagaka-developer の README）。コピーした場所は `.narignore` の開発用ブロック（手順 3 が書く）が nar から除外する。
 1. 作者に何が起こるかを伝え、了承を得る。作業の前に、git の作業コピーなら未コミットの変更がないか確かめる（あれば、先にコミットか退避を勧める）。
 2. 計画を見る（何も変更しない）: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/migrate-from-devkit.ps1`
    - `delete`、`replace with a short stub`、`edit`、`kept by hand`、`workflows that still call tools/*.ps1` に分かれて出る。作者に要点を伝える。
@@ -39,16 +39,16 @@ konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」
    - 終了コード 2 は「済んだが、手作業が残っている」。出力の `KEPT` / `STALE` / `LEFTOVER` を片付ける。
    - 作者が変えたキットのファイルも消したいときだけ `-Force`（退避される）。
 4. 残ったものを片付ける。
-   - **`AGENTS.md` を作者が変えていたとき（`KEPT`）**: 中身は旧キットの指示（`tools/*.ps1` を指している）が混ざっている。作者が足した決まりだけを `GHOST.md` の「独自のルール」に移し、`AGENTS.md` を `templates/AGENTS.md` の内容に置き換える。`CLAUDE.md` も `templates/CLAUDE.md`（`@AGENTS.md` と `@GHOST.md` の 2 行）にする。
-   - **`tools/` の中の作者のスクリプト**: そのまま残してよい。旧キットの `tools/lib/common.ps1` を読み込んでいるものは動かなくなるので、作者と相談する。
-   - **ワークフロー（`STALE`）**: `references/workflows/ci.md`。旧キットの `tools/build-nar.ps1` を呼んでいたリリースのワークフローを、スキルのスクリプトに替える。`auto_release_devkit.yaml`（キットあり版の nar）は、キットが無くなるので消す。
-   - **`*.devkit-new`**: 旧キットの更新でできた、マージ待ちの新しい版。旧キットは外すので、要るところだけ手元のファイルに取り込んで、消す。
-5. 旧キットの `.claude/settings.json` が許可していた `tools/*.ps1` の実行は、なくなる。スキルが許可するのは、読み取り専用のスクリプトを、スキルを使っているターンの間だけ。ずっと許可するには、`README.md` の「許可の確認を減らす」を作者に案内する。
+   - `AGENTS.md` を作者が変えていたとき（`KEPT`）: 中身は旧キットの指示（`tools/*.ps1` を指している）が混ざっている。作者が足した決まりだけを `GHOST.md` の「独自のルール」に移し、`AGENTS.md` を `templates/AGENTS.md` の内容に置き換える。`CLAUDE.md` も `templates/CLAUDE.md`（`@AGENTS.md` と `@GHOST.md` の 2 行）にする。
+   - `tools/` の中の作者のスクリプト: そのまま残してよい。旧キットの `tools/lib/common.ps1` を読み込んでいるものは動かなくなるので、作者と相談する。
+   - ワークフロー（`STALE`）: `references/workflows/ci.md`。旧キットの `tools/build-nar.ps1` を呼んでいたリリースのワークフローを、スキルのスクリプトに替える。`auto_release_devkit.yaml`（キットあり版の nar）は、キットが無くなるので消す。
+   - `*.devkit-new`: 旧キットの更新でできた、マージ待ちの新しいバージョン。旧キットは外すので、要るところだけ手元のファイルに取り込んで、消す。
+5. 旧キットの `.claude/settings.json` が許可していた `tools/*.ps1` の実行は、なくなる。スキルが許可するのは、読み取り専用のスクリプトを、スキルを使っているターンの間だけ。ずっと許可するには、https://github.com/ukatech/ukagaka-developer の README の「許可の確認を減らす」を作者に案内する。
 6. 確かめる。
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor.ps1`: `old development kit` が ok になり、`required` がそろっている。
    - `scripts/check.ps1`: 移行の前と同じ結果になる。
    - `scripts/build-nar.ps1 -ListOnly`: 開発用のファイル（`GHOST.md`、`AGENTS.md`、`.claude/`、`.agents/` など）が入っていない。`note: ... development file(s) are included` と出たら、`scripts/init-ghost.ps1 -NarignoreDevBlock`。
-7. 変更を見せる（`git status`）。コミットは、作者に聞いてから行う（勝手にコミットしない）。
+7. 変更を見せる（`git status`）。コミットは作者に聞いてから行う（勝手にコミットしない）。
 
 ## 元に戻す
 
@@ -56,5 +56,5 @@ konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」
 
 ## 関連
 
-- スキルの導入と更新: `README.md`、`references/workflows/update-skill.md`
+- スキルの導入と更新: `references/workflows/update-skill.md`、https://github.com/ukatech/ukagaka-developer の README
 - ゴーストのフォルダの構成: `references/layout.md`

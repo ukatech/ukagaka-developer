@@ -3,7 +3,7 @@
 
 # GHOST.md
 
-このゴーストに固有の情報です。AI エージェントは、作業の前に、`ukagaka-developer` スキルの指示（`AGENTS.md` のスタブが案内します）とあわせて読みます。
+このゴーストに固有の情報です。AI エージェントは作業の前に、`ukagaka-developer` スキルの指示（`AGENTS.md` のスタブが案内します）とあわせて読みます。
 作者が自由に書き換えるファイルで、スキルの更新で上書きされることはありません。
 
 ## このゴーストについて
@@ -13,7 +13,7 @@
 - 作者（`craftman` / `craftmanw`）:
 - 配布先・ネットワーク更新の URL（`homeurl` を返すエントリなど）:
 - 元にしたテンプレートやゴースト、使っているミドルウェア（OpenKEEPS、KLAFT など。無ければ「なし」）:
-- SHIORI: 華和梨（`shiori.dll`、Phase と版）
+- SHIORI: 華和梨（`shiori.dll`、Phase とバージョン）
 - 辞書の文字コード: （UTF-8 / Shift_JIS。Shift_JIS のファイルが残っているなら、どれか）
 - 華和梨の仕様書: https://ukatech.shillest.net/kawari-docs/ （構文と KIS コマンドは推測で書かず、ここで確かめる）
 

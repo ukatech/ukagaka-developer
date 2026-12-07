@@ -29,7 +29,7 @@
 | `description` | 一覧に出す説明。省略できる |
 | `ci` | `false` にすると GitHub Actions では実行しない（SSP や手元のツールが要る点検に使う）。省略は `true` |
 
-- コマンドは PowerShell の 1 行。PC では Windows PowerShell 5.1、GitHub Actions では pwsh で動くので、**どちらでも動く書き方**にする。複雑なものは、スクリプトに書いて 1 行で呼ぶ。
+- コマンドは PowerShell の 1 行。PC では Windows PowerShell 5.1、GitHub Actions では pwsh で動くので、**どちらでも動く書き方**にする。複雑なものはスクリプトに書いて 1 行で呼ぶ。
 - 結果は終了コードで返す: `0` = 問題なし、`3` = 確かめられない（必要なツールが無い。飛ばす）、それ以外 = 失敗。
 - コマンドには環境変数 `DEVKIT_GHOST_ROOT`（ゴーストのルート）と、`-Ci` のとき `DEVKIT_CI=1` が渡る。GitHub Actions では `GITHUB_ACTIONS=true` なので、スクリプトが `::error file=...,line=...::メッセージ` を出すと、注釈になる。
 - 標準出力の文字コードは UTF-8 で受ける（Python は `-X utf8`。`-I` は `PYTHONUTF8` などの環境変数を無視するので、環境変数に頼らない）。
@@ -46,7 +46,7 @@
 
 ## GitHub Actions に入れる
 
-`templates/github/auto_check.yml` には、辞書チェックのあとに `check-custom.ps1 -Ci` の step がある（登録が無いゴーストでは 1 行出して終わる）。この step が入る前に作ったゴーストの `auto_check.yml` には自動では入らないので、`references/workflows/ci.md` の「ゴースト固有の点検」に沿って足す。
+`templates/github/auto_check.yml` には辞書チェックのあとに `check-custom.ps1 -Ci` の step がある（登録が無いゴーストでは 1 行出して終わる）。この step が入る前に作ったゴーストの `auto_check.yml` には自動では入らないので、`references/workflows/ci.md` の「ゴースト固有の点検」に沿って足す。
 
 ## 点検を足す手順
 
