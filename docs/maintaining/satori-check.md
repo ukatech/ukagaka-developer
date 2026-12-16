@@ -11,7 +11,7 @@
 
 ## 見ているもの
 
-1. tamacs が `[ERROR]` / `[FATAL]`（エラー）、`[WARN]`（警告）として出した行。Mc201-5 では、エラー用の行が遅れて、`1057598` でつながって出ていた（`tamacs.md`）。
+1. tamacs が `[ERROR]` / `[FATAL]`（エラー）、`[WARN]`（警告）として出した行。Mc201-5 では、エラー用の行が遅れて、`1057598` でつながって出ていた。
 2. 通常のログの行。パターンの `level` は `error` / `warning` / `note`（`note` は `-IncludeNotes` のときだけ。`shiori.ps1` は付け、`check-dic.ps1` は付けない）。
 3. `LoadDicFolder(` から `ok.` までに `loading` の行が 1 つも無い → 辞書が 1 つも読まれていない。
 

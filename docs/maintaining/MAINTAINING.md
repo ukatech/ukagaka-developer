@@ -56,7 +56,7 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは次の�
 2. `scripts/shiori/<id>/` に、`lib.ps1`（`Invoke-DevkitTamacs`、`Add-DevkitShioriDoctorItems`、`Invoke-DevkitShioriSetup`、`Get-DevkitShioriNarProblem`、`$DevkitTamacsPurpose`。`check.ps1` に `-Run` を渡したいときは `$DevkitCheckDicRunArgument` も）、`check-dic.ps1`、`shiori.ps1`、`update.ps1`（あれば `lint.ps1`）。
    - 各スクリプトの始まり（`GhostDir` の解決、dll の確認、tamacs.exe / kosui.exe の確認）は `scripts/lib/shiori-common.ps1` の `Resolve-DevkitShioriGhostDir` と `Get-DevkitShioriTool`、SHIORI リクエストの組み立ては `New-DevkitShioriRequest` を使う。`update.ps1` の作業フォルダ、ダウンロードと SHA256 の確認、zip の展開、置換と巻き戻しは `scripts/lib/update-common.ps1`（`New-DevkitWorkDir`、`Save-DevkitReleaseAsset`、`Expand-DevkitZipFile`、`Install-DevkitFiles`、`Invoke-DevkitDictionaryCheck`）を使う。SHIORI ごとに違うのは、`-Eval` の意味、読み込みに使う道具、バージョンの体系、ログのパターンだけにする。
 3. `templates/<id>/`（`GHOST.md`、`narignore`、`gitattributes`、`editorconfig`）。`scripts/lib/ghost-files.ps1` の `Get-DevkitStarterFiles` が使う。`GHOST.md` の見出しはほかの SHIORI のものと同じにする（`tests/check-repo.ps1` が確かめる）。
-4. `references/<id>/`（`dictionary.md`、`check.md`、`commands.md`、`update.md`）。`SKILL.md` の「こう頼まれたら」と「資料」に行を足す。
+4. `references/<id>/`（`dictionary.md`、`check.md`、`commands.md`、`update.md`）。`SKILL.md` の「こう頼まれたら」の行（トークを書く、SHIORI の更新）と、`references/workflows/update-shiori.md` の表に足す。
 5. `agents/ukagaka-researcher.md` と `SKILL.md` の「仕様を調べる」に、そのSHIORIの公式資料を足す。
 
 ## 資料の書き方
@@ -65,6 +65,14 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは次の�
 - `references/workflows/` に手順書を足したら、`SKILL.md` の「こう頼まれたら」の表にも行を足す。作者の言い回しはその文書の「使うとき」とそろえる。想定している作者はコーディングエージェントに不慣れで、自然な言葉で頼む。スラッシュコマンドは前提にしない。
 - 特定のゴースト（konnoyayame の「ややめ」、POST_and_KOMAINU の「ポスト」など）に固有のことを書かない。固有のことはそのゴーストの `GHOST.md` に書く。
 - 詳しい書式や使い方は、手順書（`references/workflows/`）に詰め込まず、`references/` 直下の資料（`metainfo-format.md`、`face-compose.md`）や、SHIORI ごとの文書（`references/yaya/system-dic-restructure.md`）に分ける。手順書には手順と判断を書き、分けた資料は `SKILL.md` の「資料」の表に行を足す。
+- **同じことを 2 か所に書かない。** 読み手はエージェントで、重複は古くなったときに食い違うだけ。置き場所は次のとおりにし、ほかの文書からは 1 行で指す。
+  - どの作業にも共通する注意（コミットや push の前に聞く、ネットワークに出る前に一言伝える、`shiori.ps1` や `-Run` は本当に動くので中身を読む、試験用 SSP を先に立てる、シェルのライセンス）: `SKILL.md` の「作業のルール」。手順書で繰り返さない。
+  - スクリプトのオプションと終了コード: `references/commands.md` と SHIORI の `commands.md`。手順書は使う形だけを示す。
+  - SHIORI の更新: 共通の流れは `references/workflows/update-shiori.md`、版の体系、強く勧める更新、スクリプトが置き換えるもの、固有の手順は SHIORI の `update.md`。`dictionary.md` は版の違いで書き方が変わることだけを書く。
+  - 華和梨の Phase 7: `references/kawari/dictionary.md` の「Phase 7 のゴースト」。
+  - `.ukagaka/` を nar とネットワーク更新に含めること: `references/workflows/metainfo.md`。開発用ファイルの除外の一覧: `references/layout.md`。
+- スクリプトの仕組み（一時コピーの作り方、ログの拾い方、内部の ID、そう実装した理由）は `docs/maintaining/` に書く。`references/` には、エージェントが出力を読み、作者に説明するのに要ることだけを書く。
+- 文書の末尾に「関連」の節を置かない。指す必要があるところで、本文から指す。
 - 公式情報は変わる。例: 里々の仕様書は `ukatech.github.io/satori-docs/` から `ukatech.shillest.net/satori-docs/` に移った。UKADOC は `ssp.shillest.net/ukadoc/` 以下から、`ukatech.shillest.net/ukadoc-spec/`（仕様）と `ukatech.shillest.net/ukadoc-ssp/`（SSP の資料）に再編された（古い URL は、移動先で 404 になる整形後のパスへ 301 で飛ばされるので読めない。2026 年 11 月に確認した。読める形は `ukatech.shillest.net/ukadoc-spec/<名前>.html`）。MCP のエンドポイント `ssp.shillest.net/ukadoc/mcp` だけは、いまも使える（2026 年 11 月に確認）ので、そのままにしている。URL は `SKILL.md`、`agents/ukagaka-researcher.md`、`references/` にあるので、変わったら `tests/check-repo.ps1` の URL の検査と合わせて直す。外部 URL をまとめて確かめるときは、文書から URL を拾って `curl -sL -o /dev/null -w '%{http_code}'` で見る（`-L` を付けて、移動先まで確かめる。301 のまま 200 と思い込まない）。
 
 ## 旧 AI 開発キットとの互換

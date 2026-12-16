@@ -16,7 +16,7 @@
     - 日本語の名前は Windows PowerShell 5.1 と pwsh のどちらから渡しても、SSP の Warning に正しく出る（`Invoke-DevkitProcess` の引数で文字化けしない）。ややめのシェルには `bindgroup` が無いので、着せ替えが実際に効いた画像はまだ確かめていない。
   - 出力先を既定で一時フォルダにするのは、改変を禁じたシェル（CC BY-NC-ND など）の合成画像を、ゴーストのフォルダや nar、リポジトリに紛れ込ませないため。
   - `-Sheet` は System.Drawing で並べる。Windows PowerShell 5.1 と Windows の pwsh で動く。失敗しても個々の画像はあるので、注意を出すだけにする。
-  - `.claude/settings.json` の許可リストに入れている（書き込むのは一時フォルダだけ）。
+  - `SKILL.md` の `allowed-tools` に入れている（書き込むのは一時フォルダだけ）。
 - `-Compare`（別のバージョンとの画素単位の比較）の実装は次のとおり。
   - 相手がフォルダならそのまま `--offline-dump` に渡す。そうでなければ git のリビジョンとみなし、`git archive --format=zip <rev>:<prefix> -- shell ghost/master/descript.txt` を一時フォルダに展開して渡す（`<prefix>` は `rev-parse --show-prefix`。ゴーストがリポジトリのサブフォルダにあっても、そのフォルダの木を取り出す）。`git checkout` や `--work-tree` は index や作業ツリーに触れるので使わない。`descript.txt` がそのバージョンに無いときは `shell` だけを取り出す。`--offline-dump` は、この 2 つだけのフォルダでも合成できる（SSP 2.9.04 で確認）。
   - 両方を同じ引数（`-Backlog`、`-Collision`、`-Shell`、`-Scope`）で書き出し、比べるのは画像エンジン（`scripts/lib/image.cs` の `Commands.Compare`）。エンジンの読み込みは `scripts/lib/image-engine.ps1` にまとめ、`scripts/image.ps1` と共用している。
