@@ -89,12 +89,8 @@ K-E0011、0012、0014、0019、0024、0031 は華和梨の内部エラー（ふ�
 
 ## shiori.ps1 のエラー
 
-`-Event` や `-Eval` の応答のあとに、その処理中に華和梨が出したエラー・警告を、上と同じ書式で出す（`messages while handling the request`）。終了コード 2 なら、表示された位置を直す。読み込みのときの診断（`messages while loading the dictionaries`）は check-dic と同じものなので、そちらで直す。`-Decl` で K-W0003 も出す。使い方は `references/kawari/commands.md`。
+`-Event` や `-Eval` の応答のあとに、その処理中に華和梨が出したエラー・警告を、上と同じ書式で出す（`messages while handling the request`。行番号は本物のファイルのもの）。終了コード 2 なら、表示された位置を直す。読み込みのときの診断（`messages while loading the dictionaries`）は check-dic と同じものなので、そちらで直す。
 
-- `shiori.ps1` は `shiori.dll` を `ghost/master` の一時コピーで動かし、一時コピーの `kawarirc.kis` の最初と最後にログの設定（`logfile` / `loglevel`）を足して、そのログを読む。表示する行番号は本物のファイルのもの。
-- `shiori: SKIPPED - shiori.dll is ...` は、`shiori.dll` が Phase 9 でない（Phase 7 のゴーストでは 9.3.1 より古い）。`references/kawari/update.md`。
+`shiori: SKIPPED - shiori.dll is ...` は、`shiori.dll` が Phase 9 でない（Phase 7 のゴーストでは 9.3.1 より古い）。`references/kawari/update.md`。
 
-## 関連
-
-- コマンドと終了コード: `references/kawari/commands.md`
-- kosui の検査モード: https://ukatech.shillest.net/kawari-docs/kosui/check-mode/
+kosui の検査モードの仕様は https://ukatech.shillest.net/kawari-docs/kosui/check-mode/ 。

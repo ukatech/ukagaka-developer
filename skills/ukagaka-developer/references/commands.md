@@ -1,11 +1,9 @@
 # コマンド
 
-スキルのスクリプト（`scripts/`）の一覧と、終了コードの意味。表は 1 行で用途をつかむためのもので、オプションなどの詳細は表の下の「詳細」にある。
+スキルのスクリプト（`scripts/`）の一覧と、終了コードの意味。表は 1 行で用途をつかむためのもので、オプションなどは表の下の「詳細」にある。
 
-- 以下の `<ps>` は `powershell -NoProfile -ExecutionPolicy Bypass -File` の略。Windows PowerShell 5.1 でも PowerShell 7 でも動く。
-- `scripts/` は、このスキルのフォルダ（`SKILL.md` のあるフォルダ）の中。実行するときは `${CLAUDE_SKILL_DIR}/scripts/doctor.ps1` のようにフルパスにする（`${CLAUDE_SKILL_DIR}` が展開されないエージェントでは、`SKILL.md` のあるフォルダのパスに読み替える）。
-- **作業フォルダはゴーストのルート**（`ghost/` と `shell/` が並んでいるフォルダ）にする。別の場所から呼ぶときは `-GhostRoot <フォルダ>`（環境変数 `UKADEV_GHOST_ROOT` でも指定できる）。ゴーストのルートは作業フォルダとその親をさかのぼって `ghost/master/descript.txt` を探して決める。
-- SHIORI（YAYA / 里々 / 華和梨）は、`ghost/master/descript.txt` の `shiori` と、`ghost/master` の dll から自動で判別する（華和梨は `shiori.dll` と、`kawarirc.kis` か `kawari.ini`〔Phase 7〕があるもの）。`check-dic` `shiori` `lint` `update-shiori` は、判別した SHIORI のスクリプト（`scripts/shiori/yaya/`、`scripts/shiori/satori/`、`scripts/shiori/kawari/`）に引数をそのまま渡す。オプションが SHIORI で違うので、詳しくは `references/yaya/commands.md`、`references/satori/commands.md`、`references/kawari/commands.md`。
+- `<ps>` は `powershell -NoProfile -ExecutionPolicy Bypass -File` の略。呼び方と作業フォルダ（ゴーストのルート。別の場所からは `-GhostRoot`、または環境変数 `UKADEV_GHOST_ROOT`）は `SKILL.md` の「このスキルのフォルダ」のとおり。
+- SHIORI は `ghost/master/descript.txt` の `shiori` と、`ghost/master` の dll から判別する（華和梨は `shiori.dll` と、`kawarirc.kis` か `kawari.ini` があるもの）。`check-dic` `lint` `shiori` `update-shiori` は、判別した SHIORI のスクリプト（`scripts/shiori/<yaya|satori|kawari>/`）に引数をそのまま渡す。オプションは SHIORI ごとに違う（`references/yaya/commands.md`、`references/satori/commands.md`、`references/kawari/commands.md`）。
 
 ## 一覧
 
@@ -44,15 +42,14 @@
 
 ### 点検（`check-dic.ps1`、`lint.ps1`、`check.ps1`、`check-custom.ps1`）
 
-- `check-dic.ps1`: YAYA と里々は tamacs.exe で、`yaya.dll` / `satori.dll` に読み込ませる。華和梨は kosui.exe の `--check`（安全モード）で読み込ませる。オプションと、拾うエラーが SHIORI ごとに違う。
-- `lint.ps1`: YAYA は未定義・未使用の変数と関数、条件式の中の代入（参考情報）。里々は satori.dll の ShioriLint（Mc206-1 以降）。華和梨は kosui.exe の静的検査（K-W2001 など）。書式とオプションは SHIORI ごとに違う。
+- `check-dic.ps1` と `lint.ps1`: 何を調べるかとオプションは SHIORI ごとに違う（SHIORI の `commands.md` と `check.md`）。
 - `check.ps1`: 里々では `-Run` を check-dic に渡す。`-SkipShell`、`-SkipLint` で手順を省く。`-RequireAll` を付けると、飛ばした手順（ツールが無いもの。`check-custom` の一覧だけの表示も数える）があるときも 1 にする。ゴーストに `.github/ghost-checks.json` があると、最後に `check-custom` を足す（登録されたコマンドの一覧を表示するだけで、実行しない。終了コード 3 の `skipped`）。無いゴーストでは手順も出力も変わらない。
 - `check-custom.ps1`: 登録されたコマンドはゴーストのプログラムなので、`-AllowCustom` を付けないと一覧だけを表示して実行しない（GitHub Actions では `GITHUB_ACTIONS=true` で実行する）。`-Ci` は失敗を注釈にする。登録が無ければ何もしない。書き方は `references/workflows/custom-checks.md`。
 
 ### SHIORI へのリクエストと更新（`shiori.ps1`、`update-shiori.ps1`）
 
-- `shiori.ps1`: tamacs.exe で送る。`-Eval` は YAYA のコード、里々の文、華和梨の文字列を評価する。`-Event <ID>` はイベントを送り、`-Header 'Name: value'` でヘッダを足す。呼ぶたびに辞書を読み込み直し、本物のフォルダのセーブデータや変数は変わらない。
-- `update-shiori.ps1`: YAYA は yaya.dll とシステム辞書 yaya-dic、里々は satori.dll と satorite.exe、華和梨は shiori.dll を更新する。`-DryRun` で確認のみ。オプションは SHIORI ごとに違う。
+- `shiori.ps1`: `-Eval` は YAYA のコード、里々の文、華和梨の文字列を評価する。`-Event <ID>` はイベントを送る。呼ぶたびに辞書を読み込み直し、本物のフォルダのセーブデータや変数は変わらない。
+- `update-shiori.ps1`: 手順は `references/workflows/update-shiori.md`。`-DryRun` で確認のみ。
 
 ### SSP を動かして試す（`run-ssp.ps1`、`sstp.ps1`、`ssp-log.ps1`）
 
@@ -106,16 +103,9 @@ SSP の場所は次の順に探す: `-SspPath` 引数 → 環境変数 `SSP_PATH
 
 ## ホームフォルダ
 
-スクリプトが作るもの（ビルドした tamacs.exe、ダウンロードしたツール、`local.json`、移行のバックアップ）は、スキルのフォルダでもゴーストのフォルダでもなく、**ホームフォルダ**に置く。スキルのフォルダはプラグインの更新で置き換わるので、書き込まない。ゴーストのフォルダには何も増えないので、nar やネットワーク更新に混ざらない。
+スクリプトが作るもの（ビルドした tamacs.exe、ダウンロードしたツール、`local.json`、移行のバックアップ）は、スキルのフォルダでもゴーストのフォルダでもなく、**ホームフォルダ**に置く。
 
 - 既定は `%LOCALAPPDATA%\ukagaka-developer`（環境変数 `UKADEV_HOME` で変えられる）。場所は `doctor.ps1` が表示する。
 - `bin/`: ビルドした `tamacs-<ハッシュ>.exe` など（ソースが変わると作り直す。消してよい）と、ダウンロードしたツール（華和梨の `bin/kawari/kosui.exe`。消したら `scripts/setup.ps1` で入れ直す）。
 - `local.json`: 各自の設定。今は SSP の場所だけ: `{"sspPath": "C:\\ssp\\ssp.exe"}`（JSON なので `\` を重ねる）。
 - `backups/`: `migrate-from-devkit.ps1 -Apply` と、華和梨の `scripts/shiori/kawari/convert-utf8.ps1 -Apply` が退避したファイル。
-
-## 関連
-
-- 画像の編集（`image.ps1` の操作の一覧）: `references/image-editing.md`
-- 表情の差分を貼る: `references/face-compose.md`
-- YAYA のコマンド: `references/yaya/commands.md`、里々のコマンド: `references/satori/commands.md`、華和梨のコマンド: `references/kawari/commands.md`
-- ディレクトリ構成: `references/layout.md`

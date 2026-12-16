@@ -16,7 +16,7 @@
 
 ## lint の読み方（`scripts/lint.ps1`）
 
-tamacs.exe で `satori.dll` に、`ghost/master` の一時コピーを読み込ませ、`ID: ShioriLint`（`SecurityLevel: local`）を送る。結果は `ghost/master/dic01.txt(12) : error: 内容` の形（ゴーストのルートからのパス、元ファイルの行）。仕様の全体は https://ukatech.shillest.net/satori-docs/shiori/lint/ 。
+結果は `ghost/master/dic01.txt(12) : error: 内容` の形（ゴーストのルートからのパス、元ファイルの行。`（` が複数行にまたがるときは、その論理行の先頭の行）。仕様は https://ukatech.shillest.net/satori-docs/shiori/lint/ 。
 
 - error: 書き方として誤りで、実行しても意図どおりにならないと確実に言えるもの。直す。終了コードは 1 になる。
   - `＄による変数代入文には、タブによる区切りか、＝による計算式が必要です` / `数字のみの変数名は扱えません` / `計算式が正しくありません` / `「set」の引数の個数が正しくありません` / `（ が閉じられないままファイルが終わっています。この行以降が読み込まれません`（その後ろの辞書が読まれていないので、ほかの指摘も減る。先にこれを直して、もう一度行う）。
@@ -32,12 +32,11 @@ tamacs.exe で `satori.dll` に、`ghost/master` の一時コピーを読み込�
 - `ほかN件は省略しました`（info）: 問題が多すぎて表示を省いた。error は優先して残るので、直してもう一度行う。
 - `replace.txt` の置き換えは適用してから調べる。`＄` の行に `【タブ】` が置き換えられずに残っていると、`replace.txt` に定義が無い。
 - `＄辞書フォルダ` で読むフォルダを絞っているゴーストは、読み込んでいない辞書を調べない。
-- `lint: SKIPPED - satori.dll … has no ShioriLint` のときは、satori.dll が Mc206-1 より古い。更新するかは作者に確かめる（`references/satori/update.md`）。
-- 行は元ファイルの行番号。`（` が複数行にまたがるときは、その `（` を含む論理行の先頭の行になる。
+- `lint: SKIPPED - satori.dll … has no ShioriLint` は、satori.dll が Mc206-1 より古い。更新するかは作者に確かめる（`references/satori/update.md`）。
 
 ## check-dic の error
 
-tamacs.exe で `satori.dll` に `ghost/master` の一時コピーの辞書を読み込ませ、里々のログからエラーを拾う（パターンは `scripts/shiori/satori/satori.json`）。
+エラーの説明は https://ukatech.shillest.net/satori-docs/other/error-messages/ にもある。
 
 - `カッコの対応関係が正しくない部分があります。` / `辞書は正しく読み込まれていません。`（その前の行に、対象の辞書ファイルのパスが出る）: 閉じていない `（` がある。カッコを文字として使うときは `φ（` と書く。全角の `（` `）` の数と、`）` の閉じ忘れを、表示されたファイルから探す。
 - `SAORI読み込み中にエラーが発生: <行>`: `satori_conf.txt` の `＠SAORI` の行の誤り（`呼び出し名,相対パス` の形か、重複した呼び出し名か、DLL が無いか）。`saori/` のファイルの有無も見る。`SakuraDLLClient::load '…' ...failed.` は、SAORI の DLL が読み込めなかった（中身が SAORI でない、依存するライブラリが無いなど）。
@@ -58,19 +57,8 @@ tamacs.exe で `satori.dll` に `ghost/master` の一時コピーの辞書を読
 - タイマや入力ボックスから呼ばれる文（そのときだけある変数を読む文）は、名前で直接実行すると意味のない警告が出る。その文の `＊` の行のすぐ上に、`check-dic: no-run` を含むコメント行（`＃check-dic: no-run（理由）`）を書くと、`-Run` で実行しない。実行しなかった数は最後の行に `(N marked no-run)` と出る。同じ名前の文が複数あるときは、1 つに書けば、その名前はすべて実行しない。
 - 名前のない文（ランダムトーク）は `-Run` では実行されない。`scripts/shiori.ps1 -Event OnTalk` で 1 つ実行される（選ばれるのはランダムなので、何度か実行する）。
 
-`-Run` は、SAORI を使う文も本当に実行する（`＠SAORI` に登録した SAORI は動く）。画面や PC に影響する SAORI を使うときは、その文の中身を読んでから実行する。
+`-Run` は、SAORI を使う文も本当に実行する（`＠SAORI` に登録した SAORI は動く）。SAORI を使うゴーストでは、文の中身を読んでから付ける。
 
 ## shiori.ps1 のエラー
 
-`-Eval` や `-Event` の後に、里々のログから拾ったエラー（`[error]`）・警告（`[warning]`）・参考（`[note]`）が出る。終了コード 2 なら、表示された内容（`[in ＊名前]` が、そのとき実行していた文）から直す。使い方は `references/satori/commands.md`。
-
-## 補足
-
-- チェックは `ghost/master` の一時コピーで行う。里々が終了時に書く `satori_savedata.txt` / `satori_savebackup.txt` を、本物のフォルダに残さないため。
-- `satori.dll` は、ビルドによっては `[ERROR]` の通知が遅れたり、まとめて出たりする。ログの通常の行からも拾っているので、表示は変わらない。
-- tamacs.exe は `Set_loghandler` で里々のログを受け取る。`Set_loghandler` は里々 Mc201-10 から入ったので、それより古い `satori.dll` では、チェックが SKIPPED（終了コード 3）になる。`references/satori/update.md` の手順で更新する。
-
-## 関連
-
-- 里々のエラーメッセージ: https://ukatech.shillest.net/satori-docs/other/error-messages/
-- コマンドと終了コード: `references/satori/commands.md`
+`-Eval` や `-Event` の後に、里々のログから拾ったエラー（`[error]`）・警告（`[warning]`）・参考（`[note]`）が出る。終了コード 2 なら、表示された内容（`[in ＊名前]` が、そのとき実行していた文）から直す。
