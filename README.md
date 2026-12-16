@@ -1,6 +1,6 @@
 # ukagaka-developer
 
-伺か（ukagaka）のゴーストを、AI と一緒に作る・直す・動かして確かめる・配布するための**スキル**です。対応する SHIORI は YAYA、里々（SATORI）、華和梨（KAWARI）Phase 9 です。華和梨の Phase 8 のゴーストは `shiori.dll` を Phase 9 に差し替えて扱えます。Phase 7 のゴースト〔`kawari.ini`〕も、`shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで扱えます。
+伺か（ukagaka）のゴーストを、AI と一緒に作る・直す・動かして確かめる・配布するための**スキル**です。対応する SHIORI は YAYA、里々（SATORI）、華和梨（KAWARI）Phase 9 です。華和梨の Phase 8 のゴーストは `shiori.dll` を Phase 9 に差し替えて扱えます。Phase 7 のゴースト〔`kawari.ini`〕も `shiori.dll` を 9.3.1 以降にすれば、辞書を書き換えずに 7 互換モードで扱えます。
 
 日本語で「トークを書いて」「エラーを直して」「SSP で動かして見せて」と頼むだけで、AI が次のことをします。
 

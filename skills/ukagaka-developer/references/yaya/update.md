@@ -16,7 +16,7 @@ yaya.dll（YAYA 本体）とシステム辞書（[yaya-dic](https://github.com/Y
 
 ## システム辞書の場所と形
 
-古いゴーストのシステム辞書は、`ghost/master/dic/system/` にあるとは限らない。`ghost/master/system/` の下や、`ghost/master/` の直下に、古い名前（`yaya_shiori3.dic` など）で置かれていることもある。形も、git の submodule、git で管理された普通のファイル、git で管理されていないファイル（nar をインストールしたフォルダなど）とさまざま。決めつけず、ゴーストが実際にどのファイルを読み込んでいるか（`ghost/master/yaya.txt` から `include` と `dic` / `dicdir` の行をたどる）を調べてから対応する。
+古いゴーストのシステム辞書は `ghost/master/dic/system/` にあるとは限らない。`ghost/master/system/` の下や、`ghost/master/` の直下に、古い名前（`yaya_shiori3.dic` など）で置かれていることもある。形も、git の submodule、git で管理された普通のファイル、git で管理されていないファイル（nar をインストールしたフォルダなど）とさまざま。決めつけず、ゴーストが実際にどのファイルを読み込んでいるか（`ghost/master/yaya.txt` から `include` と `dic` / `dicdir` の行をたどる）を調べてから対応する。
 
 ## scripts/update-shiori.ps1 がすること（YAYA）
 
@@ -29,7 +29,7 @@ yaya.dll（YAYA 本体）とシステム辞書（[yaya-dic](https://github.com/Y
 | 普通のファイル | 最新のコミットの zip から、変わったファイルを置き換え、無いファイルを作る。作者が設定のために変えることのある `yaya_base/config.dic` と `_loading_order.txt` は、手元と違えば置き換えず、新しいものを `<ファイル>.yaya-dic-new` として横に置く。yaya-dic に無いファイルは `extra` と表示して残す |
 | どちらでもない（古い名前で置かれている、`yaya_base/` が無い） | 何もしない |
 
-- yaya.dll、システム辞書の順に置き換え、それぞれの後で `scripts/check-dic.ps1` を行う。失敗したら、その部分を戻し、その先は更新しない。システム辞書を更新できない状態のときは、yaya.dll も変えない。
+- yaya.dll、システム辞書の順に置き換え、それぞれの後で `scripts/check-dic.ps1` を実行する。失敗したら、その部分を戻し、その先は更新しない。システム辞書を更新できない状態のときは、yaya.dll も変えない。
 - 終了コード: 0 更新した・最新だった・確認のみ / 1 失敗 / 2 システム辞書に手作業が要る。
 
 ## 確認（-DryRun）の結果

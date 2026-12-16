@@ -99,15 +99,15 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 
 さくらスクリプトのタグ、SHIORI イベントの名前と Reference、YAYA・里々・華和梨の関数や文法、設定ファイルの項目は、推測で書かず、次の順で確かめる。
 
-1. **MCP サーバー `ukagaka-doc`**（UKADOC、SSP ヘルプ、YAYA docs、里々 docs、華和梨 docs などの検索。`https://ssp.shillest.net/ukadoc/mcp`）。Claude Code ではプラグインに入っている（初回に承認が要る）。ほかのエージェントでは、HTTP（Streamable HTTP）のサーバーとして登録する。
-   - `search_docs` の query は、スペースを含まない単語 1 つ（`OnSurfaceRestore`、`\q`、`選択肢`）。絞り込みは `source`（`ukadoc` / `ssp_help` / `yaya_docs` / `satori_docs` / `kawari_docs`）と `category` で行う。0 件なら短い語に分解し、日本語の説明語、英語のタグ名、上位概念から引き直す。本文は `get_doc` で読む。内容は定期的なスナップショットで、最新でないことがある。
+1. **MCP サーバー `ukagaka-doc`**（UKADOC、SSP ヘルプ、YAYA docs、里々 docs、華和梨 docs などの検索。`https://ssp.shillest.net/ukadoc/mcp`）。Claude Code ではプラグインに入っている（初回に承認が要る）。ほかのエージェントでは HTTP（Streamable HTTP）のサーバーとして登録する。
+   - `search_docs` の query はスペースを含まない単語 1 つ（`OnSurfaceRestore`、`\q`、`選択肢`）。絞り込みは `source`（`ukadoc` / `ssp_help` / `yaya_docs` / `satori_docs` / `kawari_docs`）と `category` で行う。0 件なら短い語に分解し、日本語の説明語、英語のタグ名、上位概念から引き直す。本文は `get_doc` で読む。内容は定期的なスナップショットで、最新でないことがある。
 2. **一次資料を読む。**
    - UKADOC: https://ukatech.shillest.net/ukadoc-spec/ の `<名前>.html`。さくらスクリプト `list_sakura_script`、SHIORI イベント `list_shiori_event`、SHIORI リソース `list_shiori_resource`、ゴーストの descript.txt `descript_ghost`、シェルの descript.txt `descript_shell`、surfaces.txt `descript_shell_surfaces`、バルーン `descript_balloon`、プロパティシステム `list_propertysystem`、SHIORI/3.0 `spec_shiori3`、SAORI と本体内蔵モジュール `spec_saori_ex`、SSTP `spec_sstp`、install.txt / .narignore / .updateignore / delete.txt `descript_install`、ネットワーク更新 `dev_update`
    - metainfo（`.ukagaka/`）: https://ukatech.shillest.net/metainfo-standard/ （GitHub: https://github.com/ukatech/metainfo-standard ）
    - YAYA: yaya-docs https://yaya-shiori.github.io/yaya-docs/ 、本体 https://github.com/YAYA-shiori/yaya-shiori 、システム辞書 https://github.com/YAYA-shiori/yaya-dic
    - 里々: satori-docs https://ukatech.shillest.net/satori-docs/ （`ukatech.github.io/satori-docs/` はここに転送される）、本体 https://github.com/ukatech/satoriya-shiori
    - 華和梨: kawari-docs https://ukatech.shillest.net/kawari-docs/ （生の Markdown は `kis/set.md` のようにリポジトリと同じパスで読める。AI 向けの案内は `llms.txt`）、本体 https://github.com/ukatech/kawari
-   - 各資料の中の構成は、SHIORI の `dictionary.md` の冒頭にある。
+   - 各資料の中の構成は SHIORI の `dictionary.md` の冒頭にある。
 3. それでもわからなければ Web 検索する。
 
 関数の戻り値や細かい挙動は、調べたうえで `scripts/shiori.ps1 -Eval` でこのゴーストの dll に評価させて確かめられる。調べものは小さく速いモデルのサブエージェントに任せるとよい（Claude Code のプラグインには `ukagaka-researcher` が入っている）。

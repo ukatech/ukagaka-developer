@@ -16,7 +16,7 @@ yaya.dll と satori.dll を SSP なしで読み込むツール（SHIORI の dll 
 
 - `scripts/lib/tamacsw.cs` は、SSP で動いている SHIORI のログを `WM_COPYDATA` で受け取って表示する GUI（`Get-DevkitTamacsw` が `/target:winexe` でビルドする）。tama と同じ `TamaWndClass` のウインドウを作るので、tama と同時には開けない。
 - 使うのは里々のゴーストだけ（`scripts/log-window.ps1` が、スキルの `Get-DevkitTamacsw` でビルドした `tamacsw.exe` を開く。里々は読み込まれたあと自分で `TamaWndClass` を探してログを送る）。YAYA のゴーストは tama をそのまま使う。
-- 里々のサンプルゴーストの `receiver.bat` / `receiver.ps1` は、旧キットの `tools/` を参照していた。スキルに移したゴーストでは、消して `scripts/log-window.ps1` を使う（`scripts/migrate-from-devkit.ps1` は、この 2 つを `STALE` として知らせる）。
+- 里々のサンプルゴーストの `receiver.bat` / `receiver.ps1` は旧キットの `tools/` を参照していた。スキルに移したゴーストでは、消して `scripts/log-window.ps1` を使う（`scripts/migrate-from-devkit.ps1` はこの 2 つを `STALE` として知らせる）。
 
 ## tamac との違い
 

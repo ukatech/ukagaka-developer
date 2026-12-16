@@ -28,7 +28,7 @@
         run: '& "$env:RUNNER_TEMP/ukagaka-developer/skills/ukagaka-developer/scripts/check-custom.ps1" -Ci -GhostRoot $env:GITHUB_WORKSPACE'
 ```
 
-- 登録が無いゴーストでは 1 行出して終了コード 0 で終わる。GitHub Actions では、登録されたコマンドを `-AllowCustom` なしで実行する。
+- 登録が無いゴーストでは 1 行出して終了コード 0 で終わる。GitHub Actions では登録されたコマンドを `-AllowCustom` なしで実行する。
 - `if: ${{ !cancelled() }}` は、辞書チェックが失敗しても点検を続けるため。
 - 点検が呼ぶ Python などは、`windows-latest` のランナーに入っているものを使う（足りなければ、入れる step を前に足す）。
 

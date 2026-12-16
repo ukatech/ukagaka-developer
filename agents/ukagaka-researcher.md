@@ -30,7 +30,7 @@ model: haiku
 
 ## 華和梨を調べるときの注意
 
-- 対象は Phase 9（Phase 8 の辞書はそのまま動く）。`kawari.ini` を使う Phase 7 のゴーストは、9.3.1 以降の「7 互換モード」の仕様（`spec/07-kawari7-compat.md`）で調べる（エントリ名が平坦、`event.<ID>` / `resource.<ID>`、`system.*` は小文字、など Phase 8 以降と違う）。文書の多くは Phase 8 の時代の文面のままで、Phase 9 の変更（文字コード、診断コード、`kosui --check`、`regex_*`、`lambda` など）は該当ページと `other/changelog.md` に書き足されている。Phase 9 で増えたコマンドはどのバージョンからかを書く。
+- 対象は Phase 9（Phase 8 の辞書はそのまま動く）。`kawari.ini` を使う Phase 7 のゴーストは 9.3.1 以降の「7 互換モード」の仕様（`spec/07-kawari7-compat.md`）で調べる（エントリ名が平坦、`event.<ID>` / `resource.<ID>`、`system.*` は小文字、など Phase 8 以降と違う）。文書の多くは Phase 8 の時代の文面のままで、Phase 9 の変更（文字コード、診断コード、`kosui --check`、`regex_*`、`lambda` など）は該当ページと `other/changelog.md` に書き足されている。Phase 9 で増えたコマンドはどのバージョンからかを書く。
 - イベントがどのエントリに届くかは、ゴーストの `System.Callback.OnGET` の書き方しだい（華和梨が自動で割り振ることはない）。「OnBoot は `event.OnBoot` に書く」のように一般化しない。
 - `get` は全単語をつなげ、`${}` は 1 つを選ぶ。コールバックのエントリは全単語を評価する。この違いに関わる記述は出典どおりに書く。
 

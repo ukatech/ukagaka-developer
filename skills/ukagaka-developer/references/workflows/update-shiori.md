@@ -18,7 +18,7 @@ SHIORI ごとに違うこと（バージョンの体系、強く勧める更新�
 
 1. 確認だけを行う: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-shiori.ps1 -DryRun`。バージョンや系列のオプション（`-Tag`、YAYA の `-Series`、里々の `-Variant`）は、作者が指定したときだけ付ける。今のバージョン（`current`）と更新先（`release`）を短く伝え、SHIORI の `update.md` にある伝えることも添える。`already up to date` なら、そう伝えて終わる。
 2. SSP でこのゴーストが動いていると、dll が使用中で置き換えられない。ゴーストを終了してもらう。
-3. 了承を得てから、`-DryRun` を外して実行する。スクリプトは置き換えた後に `scripts/check-dic.ps1` を行い、失敗したら元に戻す。
+3. 了承を得てから、`-DryRun` を外して実行する。スクリプトは置き換えた後に `scripts/check-dic.ps1` を実行し、失敗したら元に戻す。
 4. 変わったことを伝える。出力の `notes` のリリースノートと、SHIORI の更新履歴（SHIORI の `update.md`）を読み、挙動や互換性が変わる修正があれば要約する。
 5. 確かめる。`scripts/shiori.ps1 -Event OnBoot` などで応答が返ること（SHIORI の `update.md` にある確かめ方）。作者が SSP で試したいと言えば、`references/workflows/try-in-ssp.md` で起動する。
 6. git の作業コピーなら、コミットするかを聞く。dll はバイナリなので、コミットメッセージにバージョン（`satori.dll を Mc206-2 に更新` など）を書くと後で追える。

@@ -44,7 +44,7 @@ tests/check-repo.ps1                            リポジトリの検査（CI �
 - 冒頭で `. (Join-Path $PSScriptRoot 'lib/common.ps1')`（`shiori/<id>/` では `'../../lib/common.ps1'`）を読み、`Initialize-DevkitConsole` を呼ぶ。パスは `$DevkitRoot` から組み立て、`ghost/master` と `shell/master` を前提にしてよい。
 - 終了コードをそろえる: 0 OK / 1 失敗・エラー / 2 注意が要る（SSP のエラーログの Error、手作業が残る、など）/ 3 ツールや SSP が無くて確かめられない。
 - 冒頭のコメントヘルプ（`.SYNOPSIS`、`.DESCRIPTION`、終了コード、`.EXAMPLE`）を書き、`references/commands.md`（と、SHIORI のコマンド表）も直す。
-- 使い方の例は `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/<名前>.ps1` の形にそろえる。`SKILL.md` の `allowed-tools` は、この形で許可している（Claude Code の仕様では、許可はスキルを読み込んだターンの間だけで、次のメッセージで切れる。また、パスの置き換えは `Bash(...)` の規則に書かれていて、`PowerShell(...)` の規則に効くかは確かめていない。なので、文書に「確認が出ない」とは書かない。読み取り専用のスクリプトだけ。`run-ssp`、`sstp`、`build-nar`、`update-*`、`migrate-*`、`init-ghost` は、作者の PC に影響するので許可しない）。
+- 使い方の例は `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/<名前>.ps1` の形にそろえる。`SKILL.md` の `allowed-tools` はこの形で許可している（Claude Code の仕様では、許可はスキルを読み込んだターンの間だけで、次のメッセージで切れる。また、パスの置き換えは `Bash(...)` の規則に書かれていて、`PowerShell(...)` の規則に効くかは確かめていない。なので、文書に「確認が出ない」とは書かない。読み取り専用のスクリプトだけ。`run-ssp`、`sstp`、`build-nar`、`update-*`、`migrate-*`、`init-ghost` は、作者の PC に影響するので許可しない）。
 - スクリプトを足したら、`SKILL.md` の表、`references/commands.md`、必要なら `allowed-tools` を直す。
 - **ゴーストが登録したコマンドを動かす `check-custom.ps1` は、`allowed-tools` に入れない。** `.github/ghost-checks.json` のコマンドは、ゴーストのリポジトリが持つ任意のプログラムなので、PC では `-AllowCustom` を付けたときと GitHub Actions（`GITHUB_ACTIONS=true`）でだけ実行する。`-Ci` は注釈のスイッチで、許可ではない。`check.ps1` に `-AllowCustom` を渡す口を作らない: `allowed-tools` の `scripts/check.ps1*` は引数を問わず許可するので、渡せると確認なしで実行できてしまう。ただし、これは作法であって防御ではない（エージェントが `check-custom.ps1 -AllowCustom` を自分で打てば動く）。他人のゴーストを預かるときの注意は `references/workflows/custom-checks.md` に書いてある。
 
@@ -68,12 +68,12 @@ YAYA、里々、華和梨の 3 つに対応している。足すときは次の�
 - **同じことを 2 か所に書かない。** 読み手はエージェントで、重複は古くなったときに食い違うだけ。置き場所は次のとおりにし、ほかの文書からは 1 行で指す。
   - どの作業にも共通する注意（コミットや push の前に聞く、ネットワークに出る前に一言伝える、`shiori.ps1` や `-Run` は本当に動くので中身を読む、試験用 SSP を先に立てる、シェルのライセンス）: `SKILL.md` の「作業のルール」。手順書で繰り返さない。
   - スクリプトのオプションと終了コード: `references/commands.md` と SHIORI の `commands.md`。手順書は使う形だけを示す。
-  - SHIORI の更新: 共通の流れは `references/workflows/update-shiori.md`、版の体系、強く勧める更新、スクリプトが置き換えるもの、固有の手順は SHIORI の `update.md`。`dictionary.md` は版の違いで書き方が変わることだけを書く。
+  - SHIORI の更新: 共通の流れは `references/workflows/update-shiori.md`、バージョンの体系、強く勧める更新、スクリプトが置き換えるもの、固有の手順は SHIORI の `update.md`。`dictionary.md` はバージョンの違いで書き方が変わることだけを書く。
   - 華和梨の Phase 7: `references/kawari/dictionary.md` の「Phase 7 のゴースト」。
   - `.ukagaka/` を nar とネットワーク更新に含めること: `references/workflows/metainfo.md`。開発用ファイルの除外の一覧: `references/layout.md`。
 - スクリプトの仕組み（一時コピーの作り方、ログの拾い方、内部の ID、そう実装した理由）は `docs/maintaining/` に書く。`references/` には、エージェントが出力を読み、作者に説明するのに要ることだけを書く。
 - 文書の末尾に「関連」の節を置かない。指す必要があるところで、本文から指す。
-- 公式情報は変わる。例: 里々の仕様書は `ukatech.github.io/satori-docs/` から `ukatech.shillest.net/satori-docs/` に移った。UKADOC は `ssp.shillest.net/ukadoc/` 以下から、`ukatech.shillest.net/ukadoc-spec/`（仕様）と `ukatech.shillest.net/ukadoc-ssp/`（SSP の資料）に再編された（古い URL は、移動先で 404 になる整形後のパスへ 301 で飛ばされるので読めない。2026 年 11 月に確認した。読める形は `ukatech.shillest.net/ukadoc-spec/<名前>.html`）。MCP のエンドポイント `ssp.shillest.net/ukadoc/mcp` だけは、いまも使える（2026 年 11 月に確認）ので、そのままにしている。URL は `SKILL.md`、`agents/ukagaka-researcher.md`、`references/` にあるので、変わったら `tests/check-repo.ps1` の URL の検査と合わせて直す。外部 URL をまとめて確かめるときは、文書から URL を拾って `curl -sL -o /dev/null -w '%{http_code}'` で見る（`-L` を付けて、移動先まで確かめる。301 のまま 200 と思い込まない）。
+- 公式情報は変わる。例: 里々の仕様書は `ukatech.github.io/satori-docs/` から `ukatech.shillest.net/satori-docs/` に移った。UKADOC は `ssp.shillest.net/ukadoc/` 以下から、`ukatech.shillest.net/ukadoc-spec/`（仕様）と `ukatech.shillest.net/ukadoc-ssp/`（SSP の資料）に再編された（古い URL は、移動先で 404 になる整形後のパスへ 301 で飛ばされるので読めない。2026 年 11 月に確認した。読める形は `ukatech.shillest.net/ukadoc-spec/<名前>.html`）。MCP のエンドポイント `ssp.shillest.net/ukadoc/mcp` だけはいまも使える（2026 年 11 月に確認）ので、そのままにしている。URL は `SKILL.md`、`agents/ukagaka-researcher.md`、`references/` にあるので、変わったら `tests/check-repo.ps1` の URL の検査と合わせて直す。外部 URL をまとめて確かめるときは、文書から URL を拾って `curl -sL -o /dev/null -w '%{http_code}'` で見る（`-L` を付けて、移動先まで確かめる。301 のまま 200 と思い込まない）。
 
 ## 旧 AI 開発キットとの互換
 

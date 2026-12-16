@@ -17,7 +17,7 @@ Web アプリ（ゴーストキャプターさくらなど、ゴーストの一�
 
 - ゴーストの動作には関係しない。`.ukagaka/` の中身は SSP も SHIORI も読まない。
 - ネット上だけでなく、ゴーストの中にも置くことが推奨されている（下の「nar とネットワーク更新に含める」）。手元で動くアプリはゴーストの中の `.ukagaka` を、Web サービスはネット上の `.ukagaka` を先に読む。
-- SSP 2.9.35 以降は、ゴーストの `descript.txt` の `metainfo`、`githubrepo`、`uuid_base` から、ネットに出ずに `uuid` を計算し、プロパティシステムで返す。名前の代わりに UUID を書ける場面もある（`\![change,ghost,UUID]`、SSTP の `ReceiverGhostUUID` など。UKADOC のプロパティシステムの `uuid`）。
+- SSP 2.9.35 以降はゴーストの `descript.txt` の `metainfo`、`githubrepo`、`uuid_base` から、ネットに出ずに `uuid` を計算し、プロパティシステムで返す。名前の代わりに UUID を書ける場面もある（`\![change,ghost,UUID]`、SSTP の `ReceiverGhostUUID` など。UKADOC のプロパティシステムの `uuid`）。
 
 ## 勧め方
 
@@ -65,4 +65,4 @@ Web アプリ（ゴーストキャプターさくらなど、ゴーストの一�
 3. `ghost/master/descript.txt` に `metainfo`（と `githubrepo`）を書き足す。metainfo の `descript.txt` に `uuid_base` を書いたなら、`uuid_base` も書く。書く前に作者に見せる。
 4. `scripts/check.ps1` を通す。`scripts/build-nar.ps1 -ListOnly`（Pages で配るなら `scripts/build-site.ps1 -ListOnly` も）で、`.ukagaka/` が入っているかを確かめる。
 5. GitHub のリポジトリには Topics を勧める。
-6. push は作者が望んだときだけ。metainfo の URL は、push してデフォルトブランチに入る（デプロイで配るなら、デプロイが終わる）まで読めないことを伝える。push のあと、`.ukagaka/descript.txt` と `preview/sakura.png` の URL が読めるか確かめる（`curl -sI <URL>` で 200 か）。
+6. push は作者が望んだときだけ。metainfo の URL は push してデフォルトブランチに入る（デプロイで配るなら、デプロイが終わる）まで読めないことを伝える。push のあと、`.ukagaka/descript.txt` と `preview/sakura.png` の URL が読めるか確かめる（`curl -sI <URL>` で 200 か）。
