@@ -41,12 +41,11 @@
 
 - `scripts/check.ps1` は、登録があると最後に `check-custom` を呼ぶが、**コマンドの一覧を表示するだけ**（終了コード 3、`skipped` と出る）。
 - 実行するのは `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-custom.ps1 -AllowCustom`。**先に `.github/ghost-checks.json` と、コマンドが呼ぶスクリプトを読み**、読み取りだけで PC に影響しない（ファイルを書き換えない、外部プログラムを動かさない、ネットワークに出ない）と確かめてから付ける。迷うときは作者に確かめる。他人のゴーストを預かったときは特に。
-- `-AllowCustom` を付けた `check.ps1` は無い。`check.ps1` は一覧だけで、実行は必ず `check-custom.ps1` で行う。
-- GitHub Actions（`GITHUB_ACTIONS=true`）では、自分のリポジトリの CI なので、`-AllowCustom` なしで実行される。`-Ci` は注釈を出すだけで、許可の代わりにはならない。
+- `check.ps1` からは実行できない。実行は必ず `check-custom.ps1 -AllowCustom` で行う。GitHub Actions では `-AllowCustom` なしで実行される（`-Ci` は注釈を出すだけで、許可の代わりにはならない）。
 
 ## GitHub Actions に入れる
 
-`templates/github/auto_check.yml` には辞書チェックのあとに `check-custom.ps1 -Ci` の step がある（登録が無いゴーストでは 1 行出して終わる）。この step が入る前に作ったゴーストの `auto_check.yml` には自動では入らないので、`references/workflows/ci.md` の「ゴースト固有の点検」に沿って足す。
+`references/workflows/ci.md` の「ゴースト固有の点検」。
 
 ## 点検を足す手順
 
@@ -55,9 +54,3 @@
 3. 現状のゴーストで 0 件になること（既存の誤りは、先に直すか、点検に例外を持たせる）、わざと誤りを入れたサンプルで失敗することを、両方確かめる。
 4. `.github/ghost-checks.json` に登録し、`scripts/check-custom.ps1 -AllowCustom` を実行する。
 5. 決まりを `GHOST.md` にも書き、点検の使い方を 1 行添える。
-
-## 関連
-
-- `references/workflows/check.md`: 一括チェックの手順
-- `references/workflows/ci.md`: GitHub Actions
-- コマンドと終了コード: `references/commands.md`

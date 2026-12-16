@@ -71,8 +71,6 @@ languages,Japanese
 
   256px が BMP 形式の ICO なら、この方法は使えない。
 - `preview/` は、シェルの立ち絵（`surface0.png` など）を複製するのが手早い。シェルのライセンスが許すかは、先に確かめる（`GHOST.md`）。立ち絵を作り直したら、複製も入れ替える。
-- `homeurl` は、ゴーストが持つ `homeurl`（ネットワーク更新の URL）をそのまま写す。UUID の元になる値でもある（下の「UUID」）。
-- 項目の意味や値が確かでないときは、推測で書かず、仕様ページ（https://ukatech.shillest.net/metainfo-standard/ ）を読む。
 
 ## `languages`
 
@@ -142,16 +140,14 @@ githubrepo,https://github.com/<owner>/<repo>
 ```
 
 - `metainfo` は metainfo フォルダの URL、`githubrepo` は GitHub プロジェクトの URL。効果は同じ。
-- `ghost/master/descript.txt` は、ゴーストの本体の設定なので、**書き足す前に作者に確かめる**。書き足したら `scripts/check-dic.ps1` を通す（`SKILL.md` の「作業のルール」1）。文字コードと改行は今のままにする。
-- metainfo を持たない既存のゴーストに、あとから metainfo と UUID を付けるときも、この書き足しで足りる。
-- 既定ブランチが `master` でないリポジトリでは、`githubrepo` だけだと SSP が計算する UUID と合わない。`metainfo` も書く（`references/workflows/metainfo.md` の「metainfo フォルダの置き場所（URL）を選ぶ」）。
+- **書き足す前に作者に確かめる。** 書き足したら `scripts/check-dic.ps1` を通す。文字コード（`charset`）と改行は今のままにする。
+- 既定ブランチが `master` でないリポジトリでは、`githubrepo` だけだと SSP が計算する UUID と合わない。`metainfo` も書く。
 - ゴーストの `descript.txt` に `homeurl` が無いときは、UUID は `metainfo` の URL から決まる（`homeurl` は metainfo が無いときにだけ使われる）。
 - metainfo の `descript.txt` に `uuid_base` を書いたら、ゴーストの `descript.txt` にも同じ値を接頭辞のない `uuid_base` として書く（ネットにつながずに UUID を計算できるように。SSP もこれを読む）。
 - **廃止された書き方: `metainfo.` を頭に付けた項目**（`metainfo.tags`、`metainfo.languages`、`metainfo.uuid_base` など）。以前の規格は metainfo の `descript.txt` の項目を、ゴーストの `descript.txt` に `metainfo.` を付けて書けるとしていた。今は廃止されていて、`.ukagaka/` をゴーストに含めれば足りる。
   - **新しく書かない。** ゴーストの `descript.txt` に残っていたら、`metainfo.uuid_base` は `uuid_base` に書き直し、ほかの `metainfo.<項目>` は `.ukagaka/descript.txt` に移す。書き換えは作者に確かめてから行う。
   - アプリはこれらの項目を読まなくてよい。プレフィクスのない `metainfo`（metainfo フォルダの URL）は、廃止されていない。
 - 項目が複数の場所にあるときは、アプリは、metainfo フォルダの `descript.txt`、ゴーストの `<項目>`（`name`、`sakura.name`、`kero.name`、`craftman`、`craftmanurl`、`homeurl` など、もとから同じ意味の項目だけ）の順に採る。ゴーストの `icon`（タスクトレイのアイコン）は metainfo の `icon`（画像のリンク）の代わりにはならない。
-- ゴーストの `descript.txt` の文字コードは `charset` に従う。
 
 ## UUID
 
@@ -170,5 +166,5 @@ $md5 = [System.Security.Cryptography.MD5]::Create()
 ```
 
 - **URL の文字が 1 つ違えば UUID も変わる。** 最後の `/` の有無、ブランチ名（`master` か `main` か）を、ゴーストの `descript.txt` の `metainfo` と合わせる。
-- ネットにつながずに UUID を計算できるよう、metainfo の URL を `ghost/master/descript.txt` の `metainfo`（または `homeurl`）に書き、metainfo に `uuid_base` があれば、ゴーストの `descript.txt` にも `uuid_base` を書く。
+- SSP がゴーストの UUID を計算するときの `homeurl` は、ゴーストの `descript.txt` に書かれたものだけ（`var.txt` や SHIORI が返す値は使わない）。
 - **他のゴーストの metainfo や UUID を写さない。** テンプレートから独立させるときは、`.ukagaka/` も、`uuid` も、`metainfo` の URL も、自分のものに変える（`references/standalone.md`）。URL を持たないゴーストは同じ名前の metainfo を持つゴーストと同一とはみなされない。
