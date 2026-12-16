@@ -36,15 +36,15 @@
 
 ### 環境の準備（`doctor.ps1`、`setup.ps1`、`init-ghost.ps1`）
 
-- `doctor.ps1`: 診断する項目は Git、SSP、チェック用ツール、`GHOST.md`、旧キットの残りなど。ゴーストのルートと SHIORI、ホームフォルダも表示する。
-- `setup.ps1`: tamacs.exe は Windows に入っている .NET Framework のコンパイラでビルドする（使うときにも自動でビルドされる）。`scripts/tools.json` のツールのうち、すべてのゴースト用のものと、このゴーストの SHIORI 用のもの（今は華和梨の kosui.exe。[ukatech/kawari](https://github.com/ukatech/kawari/releases) の最新リリースから `bin/kawari/` に）をダウンロードする。YAYA で git clone したフォルダなら、システム辞書の submodule も取得する。`-Tool kosui` で指定、`-Force` で入れ直す。
-- `init-ghost.ps1`: 作るのは `GHOST.md`、`AGENTS.md`、`CLAUDE.md`、`.narignore`、`.updateignore`、`.gitattributes`、`.editorconfig`。`-NarignoreDevBlock` で既存の `.narignore` に開発用ファイルの除外（nar に入れない）を足し、`-Workflow` で `.github/workflows/auto_check.yml` も、`-Deploy` で `.github/workflows/auto_deploy.yml`（Pages 配布。`references/workflows/pages.md`）も作る。`-DryRun` で確認のみ。
+- `doctor.ps1`: Git、SSP、チェック用ツール、`GHOST.md`、旧キットの残りなどを診断し、ゴーストのルートと SHIORI、ホームフォルダも表示する。
+- `setup.ps1`: tamacs.exe をビルドし（使うときにも自動でビルドされる）、`scripts/tools.json` のツールのうち、このゴーストに要るもの（今は華和梨の kosui.exe）をダウンロードする。YAYA で git clone したフォルダなら、システム辞書の submodule も取得する。`-Tool kosui` で指定、`-Force` で入れ直す。
+- `init-ghost.ps1`: 作るのは `GHOST.md`、`AGENTS.md`、`CLAUDE.md`、`.narignore`、`.updateignore`、`.gitattributes`、`.editorconfig`。`-NarignoreDevBlock` で既存の `.narignore` に開発用ファイルの除外を足し、`-Workflow` で `.github/workflows/auto_check.yml` を、`-Deploy` で `.github/workflows/auto_deploy.yml`（`references/workflows/pages.md`）を作る。`-DryRun` で確認のみ。
 
 ### 点検（`check-dic.ps1`、`lint.ps1`、`check.ps1`、`check-custom.ps1`）
 
 - `check-dic.ps1` と `lint.ps1`: 何を調べるかとオプションは SHIORI ごとに違う（SHIORI の `commands.md` と `check.md`）。
-- `check.ps1`: 里々では `-Run` を check-dic に渡す。`-SkipShell`、`-SkipLint` で手順を省く。`-RequireAll` を付けると、飛ばした手順（ツールが無いもの。`check-custom` の一覧だけの表示も数える）があるときも 1 にする。ゴーストに `.github/ghost-checks.json` があると、最後に `check-custom` を足す（登録されたコマンドの一覧を表示するだけで、実行しない。終了コード 3 の `skipped`）。無いゴーストでは手順も出力も変わらない。
-- `check-custom.ps1`: 登録されたコマンドはゴーストのプログラムなので、`-AllowCustom` を付けないと一覧だけを表示して実行しない（GitHub Actions では `GITHUB_ACTIONS=true` で実行する）。`-Ci` は失敗を注釈にする。登録が無ければ何もしない。書き方は `references/workflows/custom-checks.md`。
+- `check.ps1`: 里々では `-Run` を check-dic に渡す。`-SkipShell`、`-SkipLint` で手順を省く。`-RequireAll` で、飛ばした手順（ツールが無いもの、`check-custom` の一覧だけの表示）があるときも 1 にする。ゴーストに `.github/ghost-checks.json` があると、最後に `check-custom` の一覧を表示する（実行はしない。`skipped`）。
+- `check-custom.ps1`: `-AllowCustom` が無いと一覧だけを表示する（GitHub Actions では実行する）。`-Ci` は失敗を注釈にする。`references/workflows/custom-checks.md`。
 
 ### SHIORI へのリクエストと更新（`shiori.ps1`、`update-shiori.ps1`）
 
@@ -55,49 +55,47 @@
 
 手順は `references/workflows/try-in-ssp.md`。
 
-- `run-ssp.ps1`: `ssp.exe --ghost <フォルダ>` で直接起動する（インストール不要）。作者の SSP とは別の試験用 SSP を `--option readonly --sstp-listen <ポート>` で立て、応答するまで待つ。設定や起動履歴を保存せず、vanish してもフォルダを消さない。ポートは 9822〜10999 の空いている最初のもの。すでに動いていればそのままにする。`-Stop` で閉じ、`-Shared` なら今までどおり作者の SSP（9801）で動かす。`-SspArgs` で ssp.exe への追加の起動引数（`--time-shift=+3600` など）を `--ghost` の後ろへ足せる（カンマ区切り。隔離 SSP だけで、`-Shared` との併用は 1 で終わる。すでに動いていれば効かない）。起動中に SSP のエラーログに増えた警告・エラーを、起動時のトークが終わるのを待ってから表示する。
-- `sstp.ps1` の使い方は次のとおり。
-  - `-Reload ghost`: ゴーストを再読み込みさせ、その間に SSP のエラーログに増えた警告・エラー（YAYA の辞書エラーなど）を表示する。
-  - `-Script '\0\s[0]テスト\e'`: さくらスクリプトを実際のゴーストで再生する。SSP が解釈できなかったタグ（存在しないサーフェス、閉じていない `[` など）が `[GHOST/Script]` のエラーとして表示され（`Option: strict`）、ログはゴーストが話し終わるのを待ってから読む。`-NoLog` でログを読まない。
-  - `-Event OnAiTalk`: イベントを発生させる（この例はランダムトーク）。応答の `Script:` に、ゴーストが実際に返したスクリプトが入る。そのスクリプトも `-Script` と同じように検査する。
-  - `-Balloon`（`-Script` か `-Event` に付ける）: 話し終わった後の吹き出しを PNG（`\0` なら `balloon0.png`、`\1` なら `balloon1.png`）にし、そのパスを表示する。折り返しや行数を画像で確かめるためのもの。`-BalloonScope 0,1,2` で撮るスコープを変える（既定は 0,1。吹き出しの無いスコープは撮れない）。出力先は一時フォルダの `ukagaka-developer/balloons-<ハッシュ>/`（実行のたびに中の PNG を消す）。`-AnyGhost` とは使えない。
-  - `-Execute GetStatus`: ゴーストの今の状態（`talking`、`choosing`、`online`、`opening(...)` などのカンマ区切り。当てはまるものが無ければ空）を表示する。
-- `ssp-log.ps1`: 既定はこのゴーストのエラーログ。`-Kind script` で再生されたスクリプト（ほかに `network` / `update`）、`-All` で発信元を問わず全部、`-Json` で機械向けの出力。`-Type 文字列` で種類（スクリプトのログならイベント名）がそれを含むものだけ、`-Wait 秒` で新しい項目が来るまで待って、新しいものだけを表示する（タイマーやランダムトークなど、ゴーストが自分から話すのを待つ。例: `-Kind script -Type OnSecondChange -Wait 90`）。
+- `run-ssp.ps1`: このフォルダのゴーストを `ssp.exe --ghost` で直接起動する（インストール不要）。作者の SSP とは別の試験用 SSP（readonly。設定や起動履歴を保存せず、vanish してもフォルダを消さない）を立て、応答するまで待ち、起動時のトークが終わってからエラーログに増えたものを表示する。すでに動いていればそのまま。`-Stop` で閉じ、`-Shared` なら作者の SSP（9801）で動かす。`-SspArgs` で ssp.exe への追加の起動引数（`--time-shift=+3600` など。カンマ区切り）を足せる（新しく立てる試験用 SSP だけ）。
+- `sstp.ps1`:
+  - `-Reload ghost`（`shell`）: 再読み込みさせ、その間にエラーログに増えた警告・エラーを表示する。
+  - `-Script '\0\s[0]テスト\e'`: さくらスクリプトを再生する。話し終わるのを待ってからエラーログを読み、SSP が解釈できなかったタグを `[GHOST/Script]` のエラーとして表示する。`-NoLog` でログを読まない。
+  - `-Event OnAiTalk -Reference '...'`: イベントを発生させる。応答の `Script:` に、ゴーストが返したスクリプトが入り、それも `-Script` と同じように検査する。`-Ghost <\0 の名前>` で宛先を指定する。
+  - `-Balloon`（`-Script` か `-Event` に付ける）: 話し終わった後の吹き出しを `balloon0.png`、`balloon1.png` にして、そのパスを表示する。`-BalloonScope 0,1,2` で撮るスコープを変える（既定は 0,1）。出力先は一時フォルダ（実行のたびに中の PNG を消す）。
+  - `-Execute GetStatus`: ゴーストの今の状態（`talking`、`choosing`、`online`、`opening(...)` などのカンマ区切り）を表示する。
+  - `-TimeoutSeconds` で、話し終わるのを待つ時間を変える。
+- `ssp-log.ps1`: 既定はこのゴーストのエラーログ。`-Kind script` で再生されたスクリプト（ほかに `network` / `update`）、`-All` で発信元を問わず全部、`-Max` で件数、`-Json` で機械向けの出力。`-Type 文字列` で種類（スクリプトのログならイベント名）がそれを含むものだけ、`-Wait 秒` で新しい項目が来るまで待って、新しいものだけを表示する。
 
 ### サーフェスを見る（`dump-surface.ps1`）
 
-`ssp.exe --offline-dump` で作る。画像を読めるエージェントが表情、重ね合わせ、当たり判定、アニメーション、着せ替えを目で確かめ、変更の前後を比べるためのもの。
+`ssp.exe --offline-dump` で、表情、重ね合わせ、当たり判定、アニメーション、着せ替えを画像にする。出力先は一時フォルダ（実行のたびに中の PNG を消す）。シェルによっては改変した画像を配布できないので、ゴーストのフォルダやリポジトリに置かない。
 
-シェルのライセンスによっては、改変した画像を配布できない。出力先（既定は一時フォルダの `ukagaka-developer/surfaces-<ハッシュ>/`。実行のたびに中の PNG を消す）に出るので、ゴーストのフォルダやリポジトリには置かない。
-
-- `-Surface 0,5,10`: 対象のサーフェス。番号のほか、`0-7` のような surfaces.txt の拡張形式も使える。
-- `-Backlog`: 顔のまわり（約 80×80）だけを切り抜く。`-Collision`: 当たり判定（`collision` の形と名前）を描き込む。`-Sheet`: 全部を番号付きで 1 枚に並べた `sheet.png` も作る。
-- `-Animation <ID>`（番号か、surfaces.txt でアニメーションに付けた名前。1 つだけ）: そのアニメーションを `\i[ID]` と同じように再生し、パターンが進むたびの姿を `surface0_0000.png`、`surface0_0001.png`… と連番で書く（まばたきや口パクをコマごとに見る。`-Sheet` と合わせると 1 枚に並ぶ）。
-- `-Bind 'カテゴリ,パーツ;カテゴリ,パーツ,0'`: 着せ替えの状態を指定する（パーツを空か `__ALL__` にするとカテゴリ全体。基準はシェルの descript.txt の既定値で、ユーザーが最後に着せ替えた状態ではない）。
-- 無いアニメーションやパーツは SSP の Warning として表示される。`-Bind` のカテゴリやパーツが見つからなかったときは、その指定を `bind part not found` として表示する（その指定だけ着せ替えずに画像を作るので、着せ替えた姿と取り違えない）。
-- `-Compare HEAD`（コミットやタグ、または別のフォルダにあるこのゴースト）: 同じサーフェスをそちらからも作り、1 枚ずつ画素単位で比べる。違う画素の数と範囲、そのうち差が 32 を超える（目で見て分かる）画素の数、最大の差を表示し、変わったサーフェスは `compare-<名前>.png` に、変わった範囲を拡大した前・後・違い（差が 32 を超える画素は赤、それ以下は黄）を書く。相手側の画像は出力先の `compare/` に置く。直した場所以外が 1 ドットも変わっていないことを確かめるのに使う。
-- `-Scope <番号>`: キャラクターのスコープ番号（既定は 0。`\1` 側は 1）。`-Shell <名前>`: `shell/` の下のフォルダ名か、シェルの名前（既定はゴーストの既定のシェル）。
+- `-Surface 0,5,10`: 番号のほか、`0-7` のような surfaces.txt の拡張形式も使える。
+- `-Backlog`: 顔のまわり（約 80×80）だけを切り抜く。`-Collision`: 当たり判定の形と名前を描き込む。`-Sheet`: 全部を番号付きで 1 枚に並べた `sheet.png` も作る。
+- `-Animation <ID>`（番号か名前。1 つだけ）: そのアニメーションを `\i[ID]` と同じように再生し、パターンが進むたびの姿を `surface0_0000.png`、`surface0_0001.png`… と書く。
+- `-Bind 'カテゴリ,パーツ;カテゴリ,パーツ,0'`: 着せ替えの状態を指定する（パーツを空か `__ALL__` にするとカテゴリ全体。基準はシェルの descript.txt の既定値）。見つからない指定は `bind part not found` と表示し、その指定だけ着せ替えずに画像を作る。
+- `-Compare HEAD`（コミットやタグ、または別のフォルダにあるこのゴースト）: 同じサーフェスをそちらからも作って画素単位で比べ、違う画素の数と範囲、差が 32 を超える画素の数、最大の差を表示する。変わったサーフェスは、変わった範囲を拡大した前・後・違い（差が 32 を超える画素は赤、それ以下は黄）を `compare-<名前>.png` に書く。
+- `-Scope <番号>`: スコープ（既定は 0）。`-Shell <名前>`: `shell/` の下のフォルダ名かシェルの名前（既定はゴーストの既定のシェル）。
 
 ### 画像の編集と、表情を増やす道具（`image.ps1`、`setup-image-mcp.ps1`、`face-compose.py`）
 
-- `image.ps1`: サブコマンドは `info`、`edit`、`view`、`diff`。操作の一覧と書き方は `references/image-editing.md`、手順は `references/workflows/edit-shell-image.md`。
-- `setup-image-mcp.ps1`: **作者が画像生成 AI の使用と、この MCP を入れることを了承したときだけ**使う。スキルに同梱の画像生成 MCP サーバー（`mcp/gpt-image/`。OpenAI の画像 API）を、ホームフォルダの `mcp/gpt-image/` に写して `npm ci` する。`-Register` で Claude Code に user スコープで登録する（無ければ登録のコマンドを表示する）。API キーは尋ねず、保存済みかどうかだけを表示する（キーは作者が自分のターミナルで `node <server.mjs> --set-key`）。Node.js 18 以上が要る。手順は `references/workflows/add-expression.md`。
-- `face-compose.py`: Python 3 と numpy、opencv-python、Pillow が要る。使い方は `references/face-compose.md`、手順は `references/workflows/add-expression.md` の手順 6。
+- `image.ps1`: サブコマンドは `info`、`edit`、`view`、`diff`。`references/image-editing.md`。
+- `setup-image-mcp.ps1`: 同梱の画像生成 MCP サーバー（`mcp/gpt-image/`。OpenAI の画像 API）を、ホームフォルダに写して `npm ci` する。`-Register` で Claude Code に user スコープで登録する。API キーは尋ねず、保存済みかどうかだけを表示する。使う条件と手順は `references/workflows/add-expression.md` の手順 0。
+- `face-compose.py`: `references/face-compose.md`。
 
 ### 配布（`build-nar.ps1`、`build-site.ps1`）
 
-- `build-nar.ps1`: SSP で `build/<directory>.nar` と、`build/updates2.dau`・`build/updates.txt` を作る（`ssp.exe --offline-tool` を使う。ゴーストは起動せず、SSP が動いていても関係なく作れる）。SSP はフォルダの中身をそのまま固めるので、git に追加していないファイルも入る。`-UpdateOnly` で更新ファイルだけ、`-OutFile` で nar の出力先（更新ファイルはその横）、`-ListOnly` で `.narignore` から見た中身の一覧だけを表示する。`-Builtin`（と GitHub Actions）では SSP を使わず、git が追跡しているファイルからスクリプト自身が nar だけを作る。`-Builtin` に `-FromWorkingTree` を足すと、git の作業コピーでも、追跡しているファイルではなくフォルダにあるファイルから作る。手順は `references/workflows/build-nar.md`。
-- `build-site.ps1`: `build/site/` に作るのは、nar、ネットワーク更新ファイル（`updates2.dau`・`updates.txt`）と、そこに載せたファイル、同梱バルーンの更新ファイル、`.ukagaka/`、紹介ページ（既定は `site/`。`-IntroDir`）。git が追跡しているファイルだけを使い、SSP は要らない（GitHub Actions でも動く）。`-ListOnly` で一覧、`-OutDir`、`-NarName`、`-OnlyUpdateFiles` / `-NamePrefix` で、旧 homeurl 用の凍結した更新ファイルを作る。手順は `references/workflows/pages.md`。
+- `build-nar.ps1`: SSP（`ssp.exe --offline-tool`）で `build/<directory>.nar` と、`build/updates2.dau`・`build/updates.txt` を作る。`-UpdateOnly` で更新ファイルだけ、`-OutFile` で nar の出力先（更新ファイルはその横）、`-ListOnly` で `.narignore` から見た中身の一覧だけ、`-Install` で SSP にインストール。`-Builtin`（と GitHub Actions）では SSP を使わず、git が追跡しているファイルから nar だけを作る（`-FromWorkingTree` を足すと、フォルダにあるファイルから）。手順は `references/workflows/build-nar.md`。
+- `build-site.ps1`: `build/site/` に、nar、ネットワーク更新ファイルとそこに載せたファイル、同梱バルーンの更新ファイル、`.ukagaka/`、紹介ページ（既定は `site/`。`-IntroDir`）を作る。git が追跡しているファイルだけを使い、SSP は要らない。`-ListOnly` で一覧、`-OutDir`、`-NarName`、`-OnlyUpdateFiles` / `-NamePrefix` で旧 homeurl 用の凍結した更新ファイル。手順は `references/workflows/pages.md`。
 
 ### そのほか
 
-- `log-window.ps1`: SSP で動いているゴーストの里々が出すログを、リアルタイムに表示する（Esc でクリア、F5 で一時停止、Ctrl+S で保存。赤がエラー、橙が警告）。**ゴーストより先に開く**（里々は、読み込まれたあと最初にログを出すときに一度だけ受信ウインドウを探す）。tama（YAYA のログ受信ツール）と同じ仕組みなので、同時には開けない。旧キットの `receiver.bat` の後継。
-- `migrate-from-devkit.ps1`: 旧 AI 開発キット（`tools/`、`docs/agents/`、`AGENTS.md` など）をゴーストから取り除く。既定は計画の表示だけ（ドライラン）。`-Apply` で実行し、消す・書き換えるファイルを先にホームフォルダの `backups/` へ退避する。キットが入れたまま変えていないファイルだけを消し、作者が変えたファイルは残して知らせる（`-Force` で消す）。旧キットの配布元のリポジトリ（`DEVKIT-MAINTAINING.md` がある）では、`-AllowKitSource` を付けないと止まる。手順は `references/workflows/migrate-from-devkit.md`。
-- `update-skill.ps1`: Claude Code のプラグインは `claude plugin update ukagaka-developer`。`-DryRun` で確認のみ、`-Ref` でバージョンを指定、`-Source` でローカルのフォルダか zip から。手順は `references/workflows/update-skill.md`。
+- `log-window.ps1`: SSP で動いているゴーストの里々が出すログを、リアルタイムに表示する（Esc でクリア、F5 で一時停止、Ctrl+S で保存。赤がエラー、橙が警告）。**ゴーストより先に開く**（里々は、最初にログを出すときに一度だけ受信ウインドウを探す）。tama（YAYA のログ受信ツール）とは同時に開けない。
+- `migrate-from-devkit.ps1`: 既定は計画の表示だけ。`-Apply` で実行、`-Force` で作者が変えたキットのファイルも消す、`-AllowKitSource` で旧キットの配布元でも進める。`references/workflows/migrate-from-devkit.md`。
+- `update-skill.ps1`: `-DryRun` で確認のみ、`-Ref` でバージョンを指定、`-Source` でローカルのフォルダか zip から、`-Target` で別のフォルダを更新。`references/workflows/update-skill.md`。
 
 ## SSP の送り先と場所
 
-`scripts/sstp.ps1` と `scripts/ssp-log.ps1` は、`run-ssp.ps1` が立てた試験用 SSP が動いている間は、そのポートに送る（ポートは一時フォルダの `ukagaka-developer/` に記録される）。それ以外は 9801（作者がふだん使っている SSP）。`-Port` で指定もできる。さくらスクリプトやイベントを試すときは、**先に `run-ssp.ps1` で試験用 SSP を立ててから送る**。作者の SSP には作者に頼まれたとき（`run-ssp.ps1 -Shared`）以外は送らない。
+`scripts/sstp.ps1` と `scripts/ssp-log.ps1` は、`run-ssp.ps1` が立てた試験用 SSP が動いている間は、そのポートに送る。それ以外は 9801（作者がふだん使っている SSP）。`-Port` で指定もできる。
 
 SSP の場所は次の順に探す: `-SspPath` 引数 → 環境変数 `SSP_PATH` → ホームフォルダの `local.json` の `sspPath` → （旧キットから移したゴーストでは）`tools/local.json` の `sspPath` → SSP にインストールされたフォルダなら `../../ssp.exe` → `.nar` のファイル関連付け。
 
@@ -106,6 +104,6 @@ SSP の場所は次の順に探す: `-SspPath` 引数 → 環境変数 `SSP_PATH
 スクリプトが作るもの（ビルドした tamacs.exe、ダウンロードしたツール、`local.json`、移行のバックアップ）は、スキルのフォルダでもゴーストのフォルダでもなく、**ホームフォルダ**に置く。
 
 - 既定は `%LOCALAPPDATA%\ukagaka-developer`（環境変数 `UKADEV_HOME` で変えられる）。場所は `doctor.ps1` が表示する。
-- `bin/`: ビルドした `tamacs-<ハッシュ>.exe` など（ソースが変わると作り直す。消してよい）と、ダウンロードしたツール（華和梨の `bin/kawari/kosui.exe`。消したら `scripts/setup.ps1` で入れ直す）。
+- `bin/`: ビルドした `tamacs-<ハッシュ>.exe` など（消してよい）と、ダウンロードしたツール（華和梨の `bin/kawari/kosui.exe`。消したら `scripts/setup.ps1` で入れ直す）。
 - `local.json`: 各自の設定。今は SSP の場所だけ: `{"sspPath": "C:\\ssp\\ssp.exe"}`（JSON なので `\` を重ねる）。
 - `backups/`: `migrate-from-devkit.ps1 -Apply` と、華和梨の `scripts/shiori/kawari/convert-utf8.ps1 -Apply` が退避したファイル。
