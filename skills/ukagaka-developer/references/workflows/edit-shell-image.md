@@ -8,8 +8,7 @@
 
 ## 前提
 
-- **`GHOST.md` でシェルのライセンスを確かめる。** 改変を禁じているシェル（CC BY-ND、CC BY-NC-ND など）の画像は編集しない。改変した画像は配布できないので、作者にそう伝えて止める。`GHOST.md` に書かれていなければ、シェルの `readme.txt` や `descript.txt` を読み、それでも分からなければ作者に確かめる。
-- 他のゴーストのシェル画像を、切り貼りしたり似せて描いたりして持ち込まない（`references/ai-guidelines.md`）。
+- **`GHOST.md` でシェルのライセンスを確かめる。** 改変を禁じているシェル（CC BY-ND、CC BY-NC-ND など）の画像は編集しない（改変した画像は配布できないと作者に伝えて止める）。`GHOST.md` に無ければシェルの `readme.txt` や `descript.txt` を読み、それでも分からなければ作者に確かめる。
 - 画像を読めるエージェントであること。読めなければ、`info` と `diff` の数字だけでは仕上がりが分からないので、見た目は作者に確かめてもらう。
 
 ## 手順
@@ -23,13 +22,13 @@
    - 位置を決めるときは `scripts/image.ps1 view <ファイル> -Rect x,y,w,h -Zoom 8` で拡大し、目盛りの座標を読む。作業前と作業後を並べて渡すと見比べられる。
    - 表情などの差分パーツは `diff <元> <変えた後> -Part <パーツ.png>` で違う画素だけを切り出せる。表示された位置が `element` / `animation` に書く座標になる。
    - パーツを作ったら `info <パーツ> -Base <下の画像> -Offset x,y` で調べる。島が 2 つ以上あれば、離れた小さな島（アルファ 1 の 1 ドットなど）が切り出しの残りでないか見る。下の透明な所へのはみ出しや、半透明で色を混ぜている縁も表示される。
-   - 1 回の `edit` で複数の操作を順に当てられる。操作の一覧は `references/image-editing.md`。
+   - 1 回の `edit` で複数の操作を順に当てられる。操作の一覧と、`info` `view` `diff` の出力の読み方は `references/image-editing.md`。
 4. 透過の扱いを決める。`scripts/image.ps1` の出力はすべて 32bit RGBA PNG なので、SSP にアルファを使わせる設定が要る。
    - シェルの `descript.txt` に `seriko.use_self_alpha,1` が無ければ、足すことを作者に提案する。無いままだと、SSP はアルファを無視して左上の画素の色で抜く（完全に透明な画素は黒く出る）。
    - 足す前に、手順 2 の `info` で**アルファを持つ既存の画像**（`RGBA`、`grayscale+alpha`）を探す。設定を足すとそのアルファが使われるようになるので、左上の色で抜くつもりだった画像（アルファがすべて不透明なものなど）は、`colorkey` で 32bit に直しておく。アルファの無い画像は設定を足しても今までどおり左上の色で抜かれる。
    - 左上の色で抜いていた画像を 32bit にするときは `colorkey`、`.pna` を使っていた画像は `pna` の操作でアルファに移す。移したら `.pna` は消す（アルファと `.pna` の両方があると、どちらが使われるか資料に書かれていない）。ネットワーク更新で配布しているゴーストでは、消した `.pna` を `delete.txt` に書くことを提案する（書式は https://ukatech.shillest.net/ukadoc-spec/descript_install.html ）。
 5. シェルのフォルダに書き戻す（`edit ... -Out shell/master/<ファイル名>.png`）。終了コード 2 なら、表示された注意（`seriko.use_self_alpha` が無い、`.pna` が隣にある）に対処する。
-   - 画像の大きさや位置を変えたら、`surfaces.txt` の `collision`、`element` と `animation` の座標、`descript.txt` の吹き出しの位置など、座標を使う設定も合わせる。書式は推測で書かずに調べる（`SKILL.md` の「仕様を調べる」）。
+   - 画像の大きさや位置を変えたら、`surfaces.txt` の `collision`、`element` と `animation` の座標、`descript.txt` の吹き出しの位置など、座標を使う設定も合わせる。
 6. 確かめる。
    - `scripts/check-shell.ps1` を通す。
    - `scripts/dump-surface.ps1 -Surface <番号>` で、SSP が合成した姿を見る（当たり判定を動かしたなら `-Collision` も、着せ替えのパーツを直したなら `-Bind` でそれを着せた姿も）。`element` の抜けや位置のずれは、チェックが通っても見つからない。
@@ -39,10 +38,3 @@
    - SSP で見せるなら、`scripts/run-ssp.ps1` で試験用 SSP を立ててから（動いていれば `scripts/sstp.ps1 -Reload shell` で読み込み直して）、`scripts/sstp.ps1 -Script '\0\s[<番号>]\e'` で表示する。
 7. 変えた画像、足した設定、消したファイルをまとめて報告する。作業前と作業後を `view` で並べた画像のパスも伝え、見た目の最終判断は作者にしてもらう。
    - 伺かの作者は 1 ドットの違い、わずかな位置のずれ、目に見えないほど薄い画素まで気にして直すことが多い。「見た目では分からない」と自分で判断して省かず、手順 6 で見つかった小さな違い（範囲の外の違い、離れた島、はみ出し、継ぎ目）も、位置と数を添えて報告する。直すかどうかは作者が決める。
-
-## 関連
-
-- コマンドと操作の一覧: `references/commands.md`、`references/image-editing.md`
-- 画像生成 AI で表情を描き直して立ち絵に貼る: `references/workflows/add-expression.md`
-- シェルのチェック: `references/workflows/check.md`
-- 実機で確かめる: `references/workflows/try-in-ssp.md`

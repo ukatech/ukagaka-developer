@@ -1,6 +1,6 @@
 # 差分のマスクで顔を貼る（`scripts/face-compose.py`）
 
-画像生成 AI が描き直した頭の画像を立ち絵に位置合わせし、顔の楕円の中で立ち絵と違うところだけを貼る任意の道具。元の眉や目の線が残らない。表情を増やす手順の中での位置づけは `references/workflows/add-expression.md` の手順 6。Python 3 と `numpy`、`opencv-python`、`Pillow` が要る。入っていなければ、入れる前に作者に確かめる（`python -m pip install numpy opencv-python pillow`。作者の PC に入る）。
+画像生成 AI が描き直した頭の画像を立ち絵に位置合わせし、顔の楕円の中で立ち絵と違うところだけを貼る任意の道具（`references/workflows/add-expression.md` の手順 6）。Python 3 と `numpy`、`opencv-python`、`Pillow` が要る。入っていなければ、入れる前に作者に確かめる（`python -m pip install numpy opencv-python pillow`）。
 
 ```
 python scripts/face-compose.py <生成した画像> --head X,Y,S,S --face cx,cy,rx,ry --out shell/master/surface<N>.png
