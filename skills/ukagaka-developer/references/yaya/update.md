@@ -1,74 +1,50 @@
 # YAYA（yaya.dll とシステム辞書）の更新
 
-## 使うとき
+YAYA に固有のこと。全体の手順は `references/workflows/update-shiori.md`。
 
-作者が「YAYA を更新して」「YAYA を新しくして」「yaya.dll を更新して」「システム辞書を更新して」「yaya-dic を更新して」「SHIORI を最新に」「YAYA 6（600 系）にして」と言ったとき。
-
-**作者にはっきり頼まれたときだけ行う。自分から始めない。** GitHub からのダウンロードと、yaya.dll やシステム辞書のファイルの置き換えを伴う。
-
-yaya.dll（YAYA 本体）とシステム辞書（[yaya-dic](https://github.com/YAYA-shiori/yaya-dic)）は、組にして更新するのが望ましい（システム辞書は、新しい YAYA で入った関数を使うことがある）。どちらか一方だけを頼まれたときも、もう一方も一緒に更新することを勧める。作者が片方だけでよいと言ったら、`-SkipSystemDic`（yaya.dll だけ）か `-SkipDll`（システム辞書だけ）を付ける。
+yaya.dll（YAYA 本体）とシステム辞書（[yaya-dic](https://github.com/YAYA-shiori/yaya-dic)）は、組にして更新する（システム辞書は、新しい YAYA で入った関数を使うことがある）。片方だけを頼まれたときも、もう一方も勧める。作者が片方だけでよいと言ったら、`-SkipSystemDic`（yaya.dll だけ）か `-SkipDll`（システム辞書だけ）を付ける。
 
 ## 500 系のゴーストでは、YAYA 6 への更新を強く推奨する
 
-更新されているのは 600 系だけで、500 系は致命的な問題のバックポートが検討される程度のサポート対象外（`references/yaya/dictionary.md`）。`scripts/doctor.ps1` で yaya.dll が 500 系（`5, 74, …` など）と分かったら、作者に YAYA 6 への更新を強く推奨する。推奨するだけで、作者が頼むまで更新は始めない。伝えることは次のとおり。
+更新されているのは 600 系（YAYA 6。`Tc6xx`）だけで、500 系（`Tc5xx`）は致命的な問題のバックポートが検討される程度のサポート対象外。系列は `scripts/doctor.ps1` の `yaya.dll 6, 07, …` の先頭の数で分かる。500 系なら作者に YAYA 6 への更新を強く推奨する（推奨するだけで、頼まれるまで更新しない）。伝えることは次のとおり。
 
-- `yaya.dll` を置き換えるだけ（drop-in）で、辞書とセーブファイルはほぼそのまま動く。互換性の報告も些細なものしかない。気にするのは、新しいシステム関数（`IHASH` など）と同じ名前の関数や変数がある場合など（yaya-docs の `other/changes-600.md`）。
+- `yaya.dll` を置き換えるだけ（drop-in）で、辞書とセーブファイルはほぼそのまま動く。気にするのは、新しいシステム関数（`IHASH` など）と同じ名前の関数や変数がある場合など（yaya-docs の `other/changes-600.md`）。
 - 新しく使えるもの: ハッシュと入れ子、JSON / XML / YAML / TOML / SQLite、配列をループで育てるときの高速化、正規表現エンジンの更新（Tc606-6）。
 - 600 系で保存したセーブファイルを 500 系に戻すと、ハッシュや入れ子を含む変数が崩れる。更新の前に `yaya_variable.cfg` のバックアップを取ってもらう。
-- 作者が見送ったら、600 系の機能を使わずに作業する。500 系の不具合の修正は、通常は 600 系にだけ入る。
+- 系列を変えるには `-Series 6` を付ける（付けないと 500 系の最新になる）。
+- 作者が見送ったら、600 系の機能を使わずに作業する（`references/yaya/dictionary.md` の「YAYA のバージョン」）。
 
-## 注意: システム辞書の場所と形は決まっていない
+## システム辞書の場所と形
 
-過去のゴーストでは、システム辞書が `ghost/master/dic/system/` にあるとは限らない。`ghost/master/system/` の下や、`ghost/master/` の直下に置かれていることもある。形も、git の submodule のことも、git で管理された普通のファイルのことも、git で管理すらされていないこと（nar をインストールしたフォルダなど）もある。
-
-場所と形を決めつけず、そのゴーストが実際にどのファイルをどう読み込んでいるかを調べてから、柔軟に対応する。今の yaya-dic の構成になっていなければ、`references/yaya/system-dic-restructure.md` に沿って辞書群を再編してから更新する。
+古いゴーストのシステム辞書は、`ghost/master/dic/system/` にあるとは限らない。`ghost/master/system/` の下や、`ghost/master/` の直下に、古い名前（`yaya_shiori3.dic` など）で置かれていることもある。形も、git の submodule、git で管理された普通のファイル、git で管理されていないファイル（nar をインストールしたフォルダなど）とさまざま。決めつけず、ゴーストが実際にどのファイルを読み込んでいるか（`ghost/master/yaya.txt` から `include` と `dic` / `dicdir` の行をたどる）を調べてから対応する。
 
 ## scripts/update-shiori.ps1 がすること（YAYA）
 
-- yaya.dll: yaya-shiori のリリースの `yaya.zip` から取る（または `-Tag` で指定したバージョン）。
-  - YAYA は 600 系（YAYA 6）だけが更新されている（500 系は、致命的な問題があるときに限りバックポートされる）。**手元の yaya.dll と同じ系列**の、いちばん新しいバージョンを取る（出力の `series`）。500 系のゴーストは 500 系のまま、600 系のゴーストは 600 系のまま更新される。
-  - 手元が 500 系のときは、`NOTICE` の行で YAYA 6 への更新を強く推奨する旨を表示する（挙動は変わらない。`-Series 6` を付けたときは出ない）。作者への推奨に使う。
-  - 手元より新しい系列が出ていれば、`newer` の行で知らせるだけで、上げない。系列を切り替えるのは `-Series 6`（600 系へ）や `-Series 5`（500 系へ）を付けたときだけ。
-  - yaya.dll が無いとき（または、手元の系列のリリースが見つからないとき）は、最新の正式版の系列を取る。
-  - 手元の yaya.dll より古いバージョンは `-Tag`、`-Series`、`-Force` のどれかを付けないかぎり入れない（`the release is older than the current yaya.dll` と出て、yaya.dll はそのまま）。
-- システム辞書: yaya-dic にはリリースもタグも無いので、既定のブランチの最新のコミットを取る。`ghost/master/dic/system/`、`ghost/master/system/` の順に、今の yaya-dic の構成（`yaya_base/shiori3.dic` がある）のフォルダを探し、その形によって次のように動く。
+- yaya.dll: yaya-shiori のリリースの `yaya.zip` から、**手元の yaya.dll と同じ系列**のいちばん新しいバージョンを取る（`-Tag` で指定もできる）。500 系は 500 系のまま、600 系は 600 系のまま。新しい系列があれば `newer` の行で知らせるだけで、系列を変えるのは `-Series 6` / `-Series 5` を付けたときだけ。手元が 500 系なら、`NOTICE` の行で YAYA 6 への更新を推奨する。手元より古いバージョンは `-Tag`、`-Series`、`-Force` のどれかが無ければ入れない。yaya.dll が無いときは最新の正式版の系列を取る。
+- システム辞書: yaya-dic にはリリースもタグも無いので、既定のブランチの最新のコミットを取る。`ghost/master/dic/system/`、`ghost/master/system/` の順に、今の yaya-dic の構成（`yaya_base/shiori3.dic` がある）のフォルダを探す。
 
 | システム辞書のフォルダ | 動作 |
 |---|---|
 | git のチェックアウト（submodule など。フォルダに `.git` がある） | `git fetch` して最新のコミットに切り替える。未コミットの変更や、yaya-dic に無いコミットがあるときは何もしない |
-| 普通のファイル（git で管理したフォルダでも、nar をインストールしただけのフォルダでも） | 最新のコミットの zip から、変わったファイルを置き換え、無いファイルを作る。作者が設定のために変えることのある `yaya_base/config.dic` と `_loading_order.txt` は、手元と違えば置き換えず、新しいバージョンを `<ファイル>.yaya-dic-new` として横に置く。yaya-dic に無いファイルは `extra` と表示するだけで残す |
-| 上のどちらでもない（`yaya_shiori3.dic` などの古い名前で置かれている、`yaya_base/` が無い） | 何もしない |
+| 普通のファイル | 最新のコミットの zip から、変わったファイルを置き換え、無いファイルを作る。作者が設定のために変えることのある `yaya_base/config.dic` と `_loading_order.txt` は、手元と違えば置き換えず、新しいものを `<ファイル>.yaya-dic-new` として横に置く。yaya-dic に無いファイルは `extra` と表示して残す |
+| どちらでもない（古い名前で置かれている、`yaya_base/` が無い） | 何もしない |
 
-- yaya.dll、システム辞書の順に置き換え、それぞれの後で `scripts/check-dic.ps1` を実行する。チェックに失敗したら、その部分を元に戻し、その先は更新しない。
-- システム辞書を更新できない状態のときは、yaya.dll も含めて何も変えない。
-- 終了コード: 0 更新した・最新だった・確認のみ / 1 失敗 / 2 システム辞書に手作業が要る（古い構成、手元の変更、`.yaya-dic-new` のマージ待ち）。
+- yaya.dll、システム辞書の順に置き換え、それぞれの後で `scripts/check-dic.ps1` を行う。失敗したら、その部分を戻し、その先は更新しない。システム辞書を更新できない状態のときは、yaya.dll も変えない。
+- 終了コード: 0 更新した・最新だった・確認のみ / 1 失敗 / 2 システム辞書に手作業が要る。
 
-## 手順
+## 確認（-DryRun）の結果
 
-1. 確認だけを行う（GitHub からダウンロードすることを一言伝える。作者が YAYA のタグを指定したときだけ `-Tag <タグ>` を付ける。作者が系列の切り替えを望んだとき（「600 系にして」「YAYA 6 にして」なら `-Series 6`、「500 系に戻して」なら `-Series 5`）だけ `-Series` を付ける）。
-   `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-shiori.ps1 -DryRun`
-   次を短くまとめて伝える。
-   - yaya.dll: 今のバージョン（`current`）と更新先（`release`）。`newer` の行があれば、新しい系列が出ていること（切り替えるかは作者が決める。500 系から 600 系へは辞書もセーブファイルもほぼそのまま動くが、細かい変更がある（yaya-docs の「600 での変更点」）。600 系で保存したセーブファイルを 500 系に戻すと、ハッシュや入れ子を含む変数が崩れる）
-   - システム辞書: 場所、形（`kind`）、今のバージョンと最新（`current` / `latest`）。普通のファイルなら `update` / `create` / `CONFLICT` / `extra` の行
-2. 終了コードが 2 なら、出力に応じて先に片付ける。
-   - `another layout than yaya-dic`: 古い構成。`references/yaya/system-dic-restructure.md` へ進む。
-   - `no system dictionary was found`: git clone したフォルダなら、`scripts/setup.ps1` で submodule を取得する。そうでないのに見つからないときは、`ghost/master/yaya.txt` から読み込みの行をたどって、どこにあるかを調べる（「注意」の節）。
-   - `uncommitted changes`: システム辞書のフォルダに手が入っている。`git -C <フォルダ> diff` を作者に見せ、残す必要があるかを相談する。残すなら、`git -C <フォルダ> stash` で退避してから更新し、`git -C <フォルダ> stash pop` で戻す（ぶつかったら、新しいバージョンをもとにマージする）。システム辞書そのものの不具合を直したものなら、上流の yaya-dic に提案することも勧める。
-   - `not in the history`: 手元でコミットしたか、フォークを使っている。どうするかを作者に聞き、勝手に切り替えない。
-3. SSP でこのゴーストを起動していると、yaya.dll が使用中で置き換えられない。ゴーストを終了してもらう。
-4. 了承を得てから、`-DryRun` を外して実行する。
-5. 終了コードが 2 で `<ファイル>.yaya-dic-new` が残ったら、1 つずつ次のように片付ける。
-   1. 差分を読む（`git diff --no-index <ファイル> <ファイル>.yaya-dic-new`）。
-   2. 新しいバージョンをもとに、手元の設定（`config.dic` の `#globaldefine` の値、`_loading_order.txt` で読むようにした・外した辞書など）を活かしたマージ案を作り、差分を見せる。手元のファイルが古いバージョンのままだっただけなら、新しいバージョンをそのまま使う。
-   3. 了承を得てから元のファイルに書き込み、`.yaya-dic-new` を消す。
-   4. `scripts/check-dic.ps1` を通す。
-6. `extra` の行があれば、そのファイルがどこかから読み込まれていないか（各 `_loading_order.txt`、`ghost/master/yaya.txt` とそこから `include` しているファイルの `dic` / `dicdir` の行）を確かめる。
-   - 古いバージョンの yaya-dic のファイル（`yaya_shiori3.dic` など）で、どこからも読み込まれていなければ、作者に確認して消す。
-   - 作者が自分で置いたファイルなら、ゴーストの辞書のフォルダ（`dic/` の下など）に移すことを提案する。
-7. 確かめる。
-   - `scripts/check-dic.ps1` はスクリプトが実行済み。加えて `scripts/shiori.ps1 -Eval '1+2'` が `3` を返すことを確かめる（システム辞書の `??` の処理を通る）。
-   - 作者が SSP で試したいと言えば、`references/workflows/try-in-ssp.md` の手順で起動する。
-8. 変わったことを伝える。
-   - yaya.dll: 出力の `notes` のリリースノートを読み、互換性に関わる変更があれば要約する。
-   - システム辞書: git なら出力の `changes` の URL、普通のファイルなら `history` の URL のコミット一覧（手元がどのバージョンだったかは分からないので、`update` になったファイルに関わる最近のもの）を読み、主な変更を要約する。
-9. git の作業コピーなら、変更をコミットするか聞く（勝手にコミットしない）。submodule を更新したときは、ゴーストのリポジトリで submodule のフォルダ（例: `ghost/master/dic/system`）の変更をコミットしないと、新しいバージョンが記録されない。
+yaya.dll の `current` / `release`（`newer` の行があれば新しい系列が出ていること）と、システム辞書の場所、形（`kind`）、`current` / `latest`、普通のファイルなら `update` / `create` / `CONFLICT` / `extra` の行を伝える。終了コードが 2 なら、出力に応じて先に片付ける。
+
+- `another layout than yaya-dic`: 古い構成。`references/yaya/system-dic-restructure.md` へ進む。
+- `no system dictionary was found`: git clone したフォルダなら、`scripts/setup.ps1` で submodule を取得する。そうでなければ、上の「システム辞書の場所と形」に沿って探す。
+- `uncommitted changes`: システム辞書のフォルダに手が入っている。`git -C <フォルダ> diff` を作者に見せ、残すかを相談する。残すなら `git -C <フォルダ> stash` で退避して更新し、`stash pop` で戻す（ぶつかったら新しいものをもとにマージする）。システム辞書の不具合を直したものなら、上流の yaya-dic への提案も勧める。
+- `not in the history`: 手元でコミットしたか、フォークを使っている。どうするかを作者に聞き、勝手に切り替えない。
+
+## 実行の後で
+
+- `<ファイル>.yaya-dic-new` が残ったら（終了コード 2）、1 つずつ片付ける。`git diff --no-index <ファイル> <ファイル>.yaya-dic-new` で差分を読み、新しいものをもとに、手元の設定（`config.dic` の `#globaldefine` の値、`_loading_order.txt` で読むようにした・外した辞書など）を活かしたマージ案を作って見せる（手元が古いままだっただけなら、新しいものをそのまま使う）。了承を得てから元のファイルに書き込み、`.yaya-dic-new` を消して、`scripts/check-dic.ps1` を通す。
+- `extra` の行があれば、そのファイルがどこかから読み込まれていないか（各 `_loading_order.txt`、`yaya.txt` とそこから `include` しているファイル）を確かめる。古い yaya-dic のファイル（`yaya_shiori3.dic` など）でどこからも読まれていなければ、作者に確認して消す。作者が置いたファイルなら、ゴーストの辞書のフォルダ（`dic/` の下など）に移すことを提案する。
+- 確かめる: `scripts/shiori.ps1 -Eval '1+2'` が `3` を返す（システム辞書の `??` の処理を通る）。
+- 変わったことは、yaya.dll は出力の `notes`、システム辞書は git なら `changes`、普通のファイルなら `history` の URL のコミット一覧から読む。
+- submodule を更新したら、ゴーストのリポジトリで submodule のフォルダ（例: `ghost/master/dic/system`）の変更もコミットしないと、新しいバージョンが記録されない。
