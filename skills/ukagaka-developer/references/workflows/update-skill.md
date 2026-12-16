@@ -6,7 +6,7 @@
 
 作者が「スキルを更新して」「ukagaka-developer を最新にして」「新しいバージョンはある？」と言ったとき。
 
-**作者にはっきり頼まれたときだけ行う。** スキルの更新はこのスキル自身を置き換える。
+**作者にはっきり頼まれたときだけ行う。**
 
 ## 入れ方で更新の方法が違う
 
@@ -21,9 +21,7 @@
 
 ## コピーで入れたスキルの更新
 
-1. 確認だけを行う（GitHub に問い合わせることを一言伝える）。
-   `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-skill.ps1 -DryRun`
-   `installed` と `latest` のコミットを見て、新しいバージョンがあるかを伝える。
+1. 確認だけを行う: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-skill.ps1 -DryRun`。`installed` と `latest` のコミットを見て、新しいバージョンがあるかを伝える。
 2. 了承を得てから、`-DryRun` を外して実行する。更新するフォルダは既定ではこのスクリプトのあるスキルのフォルダ。別のフォルダを更新するときは `-Target <スキルのフォルダ>`。特定のバージョンは `-Ref <タグ・ブランチ・コミット>`。
 3. 実行中のスクリプトのフォルダを置き換えるので、終わったら、エージェントを再起動して `SKILL.md` を読み直させる。
 4. Claude Code のプラグインのキャッシュの中は更新できない（`update-skill.ps1` が止まる）。プラグインは上の方法で更新する。
@@ -32,7 +30,3 @@
 
 - `scripts/doctor.ps1` が通る。
 - 更新の内容は https://github.com/ukatech/ukagaka-developer のコミット履歴で見られる。ホームフォルダの `bin/` は、スクリプトのソースが変わると自動で作り直される。
-
-## 関連
-
-- 導入と更新の案内: https://github.com/ukatech/ukagaka-developer の README

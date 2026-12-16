@@ -48,13 +48,8 @@ konnoyayame（YAYA）と POST_and_KOMAINU（里々）の「AI 開発キット」
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/doctor.ps1`: `old development kit` が ok になり、`required` がそろっている。
    - `scripts/check.ps1`: 移行の前と同じ結果になる。
    - `scripts/build-nar.ps1 -ListOnly`: 開発用のファイル（`GHOST.md`、`AGENTS.md`、`.claude/`、`.agents/` など）が入っていない。`note: ... development file(s) are included` と出たら、`scripts/init-ghost.ps1 -NarignoreDevBlock`。
-7. 変更を見せる（`git status`）。コミットは作者に聞いてから行う（勝手にコミットしない）。
+7. 変更を見せる（`git status`）。
 
 ## 元に戻す
 
 退避先（実行の最後に表示される）の `migration-report.txt` に、何をしたかが書かれている。退避したファイルを元のパスに戻せば、旧キットの状態に戻る。
-
-## 関連
-
-- スキルの導入と更新: `references/workflows/update-skill.md`、https://github.com/ukatech/ukagaka-developer の README
-- ゴーストのフォルダの構成: `references/layout.md`
