@@ -1,6 +1,6 @@
 # 華和梨辞書の書き方の要点
 
-華和梨（KAWARI）のゴーストの辞書（`ghost/master/kawarirc.kis` と、そこから `load` する辞書）を書くときの要点。対象は **Phase 9 の `shiori.dll`**（Phase 8 の辞書は、そのまま Phase 9 で動く。`kawarirc.kis` が無く `kawari.ini` がある Phase 7 のゴーストは、9.3.1 以降の 7 互換モードで動く。下の「Phase 7 のゴースト」）。仕様書は kawari-docs（https://ukatech.shillest.net/kawari-docs/ 。リポジトリ: https://github.com/ukatech/kawari-docs ）。ここに書いた要点はそこで確かめたもの。構文や KIS コマンドは推測で書かず、kawari-docs で確かめる（ukagaka-doc MCP なら `source` に `kawari_docs`。`SKILL.md` の「仕様を調べる」）。ゴースト固有の決まり（どの辞書ファイルに何を書くか、イベントのエントリ名の付け方、キャラクター、口調）は `GHOST.md` にある。
+華和梨（KAWARI）のゴーストの辞書（`ghost/master/kawarirc.kis` と、そこから `load` する辞書）を書くときの要点。対象は **Phase 9 の `shiori.dll`**（Phase 8 の辞書は、そのまま Phase 9 で動く。Phase 7 のゴーストは下の「Phase 7 のゴースト」）。仕様書は kawari-docs（https://ukatech.shillest.net/kawari-docs/ 。リポジトリ: https://github.com/ukatech/kawari-docs ）。ここに書いた要点はそこで確かめたもの。構文や KIS コマンドは推測で書かず、kawari-docs で確かめる（ukagaka-doc MCP なら `source` に `kawari_docs`。`SKILL.md` の「仕様を調べる」）。ゴースト固有の決まり（どの辞書ファイルに何を書くか、イベントのエントリ名の付け方、キャラクター、口調）は `GHOST.md` にある。
 
 kawari-docs の構成: `startup/`（導入）、`grammar/`（辞書の文法）、`shiori/`（SHIORI としての動作、イベント、ランダムトーク、SAORI）、`kis/`（KIS コマンド。1 コマンド 1 ページ、一覧は `kis/index.md`）、`kosui/`（幸水と `kosui --check`）、`tips/`、`migration/`（Phase 7 以前からの移行）、`spec/`（仕様書、BNF）、`other/`（`error-messages.md`、`changelog.md`）。生の Markdown は `https://ukatech.shillest.net/kawari-docs/kis/set.md` のように、リポジトリと同じパスで読める。
 
@@ -52,7 +52,7 @@ kawari-docs の構成: `startup/`（導入）、`grammar/`（辞書の文法）�
 
 ## Phase 7 のゴースト（7 互換モード）
 
-`ghost/master/` に `kawarirc.kis` が無く `kawari.ini` があるゴースト（Phase 7.x。`scripts/doctor.ps1` が「a Phase 7 ghost」と表示する）は、`shiori.dll` を **9.3.1 以降**に差し替えるだけで、辞書を書き換えずに 7.5.0 の動作で動く（`references/kawari/update.md`。9.3.3 以降を勧める。9.3.0 は SHIORI/3.0 に答えず、9.3.2 までは resource の Reference が届かない）。**Phase 8 以降の書き方に直す必要はない**。直すときは kawari-docs の `migration/`。仕様は kawari-docs の `spec/07-kawari7-compat.md`。Phase 8 以降の辞書とは別物なので、上の「辞書の書き方」をそのまま当てはめない。
+`ghost/master/` に `kawarirc.kis` が無く `kawari.ini` があるゴースト（Phase 7.x。`scripts/doctor.ps1` が「a Phase 7 ghost」と表示する）は、`shiori.dll` を **9.3.1 以降**（9.3.3 以降を勧める。9.3.2 までは resource の Reference が届かない）に差し替えるだけで、辞書を書き換えずに 7.5.0 の動作で動く（`references/kawari/update.md`）。**Phase 8 以降の書き方に直す必要はない**（直すときは kawari-docs の `migration/`）。仕様は kawari-docs の `spec/07-kawari7-compat.md`。Phase 8 以降の辞書とは別物なので、上の「辞書の書き方」をそのまま当てはめない。
 
 - **初期化ファイルは `kawari.ini`。** 1 行に 1 つ、`キー : 値`（`#` で始まる行はコメント）。`dict : ファイル名` が辞書で、**書かれた順に**読まれる。ほかに `include`（別の ini）、`text`（テキストを行ごとに読む）、`adddict` `set`（エントリに単語を入れる）、`saori : DLL , 別名 , オプション`、`randomseed`、`security`、`locale`（辞書の文字コード）、`debug : log`。辞書を足すときは `dict` の行も足す。
 - **辞書の行**は `エントリ名 [, エントリ名]... : 単語 [, 単語]...`（`,` で単語を区切る）。`#` で始まる行がコメント。`:` で始まる行は読み飛ばされ、`[` で始まる行はコミュニケートのマッチエントリ、`!` で始まる行は暗号化行。`[SAKURA]` で始まるファイルはピロ形式（`#ラベル` の次の行が単語。`pirocall` で呼ぶ）。引用符は `"` だけで、`\"` 以外のバックスラッシュは普通の文字。
@@ -95,8 +95,3 @@ kawari-docs の構成: `startup/`（導入）、`grammar/`（辞書の文法）�
 - 正規表現のパターンの括弧を囲まない（K-W2003）、`regex_replace` の置換文字列の `${1}` を囲まない（K-W2004）。
 - Phase 9 で増えたコマンド（`regex_*`、`lambda`（9.1.0）、`textload_charset` など（9.1.1）、`getproperty` / `setproperty` / `executesstp`）を、それより古い `shiori.dll` のゴーストで使う。`scripts/check-dic.ps1` は最新の華和梨（kosui.exe）で調べるので、通っても SSP では動かない。`scripts/doctor.ps1` の `KAWARI up to date` を見る。
 - 配布するゴーストに、デバッグ用の `loglevel` / `logfile` や `debugger on` を残す。
-
-## 関連
-
-- コマンド: `references/kawari/commands.md`、チェックの読み方: `references/kawari/check.md`、更新: `references/kawari/update.md`
-- 診断コードの意味: `references/kawari/check.md`、華和梨のエラーメッセージ: https://ukatech.shillest.net/kawari-docs/other/error-messages/
