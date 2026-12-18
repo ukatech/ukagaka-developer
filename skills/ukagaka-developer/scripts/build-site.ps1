@@ -105,7 +105,8 @@ function Write-UpdateSet([string]$DestDir, $Items) {
         $targetDir = Split-Path $target -Parent
         if (-not (Test-Path -LiteralPath $targetDir)) { New-Item -ItemType Directory -Path $targetDir -Force | Out-Null }
         Copy-Item -LiteralPath $source -Destination $target -Force
-        $info = Get-Item -LiteralPath $source
+        # -Force: on Linux (GitHub Actions) a file whose name starts with "." is hidden, and Get-Item does not find it without it
+        $info = Get-Item -LiteralPath $source -Force
         $md5 = (Get-FileHash -LiteralPath $source -Algorithm MD5).Hash.ToLowerInvariant()
         $date = $info.LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ss')
         $record = $item.Name + $separator + $md5 + $separator + 'size=' + $info.Length + $separator + 'date=' + $date + $separator
