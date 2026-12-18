@@ -107,8 +107,11 @@ jobs:
           if gh release view latest >/dev/null 2>&1; then
             gh release delete latest --cleanup-tag --yes
           fi
+          # Title and notes are written in Japanese and English
+          notes="コミット ${TARGET_SHA} から作成した最新の nar です。古いファイルはデプロイのたびに削除されます。
+          Latest nar, built from commit ${TARGET_SHA}. Older files are removed on every deploy."
           gh release create latest release/*.nar \
             --target "$TARGET_SHA" \
-            --title "latest (${TARGET_SHA::7})" \
-            --notes "Latest nar, built from commit ${TARGET_SHA}. Older files are removed on every deploy." \
+            --title "最新版 / latest (${TARGET_SHA::7})" \
+            --notes "$notes" \
             --latest

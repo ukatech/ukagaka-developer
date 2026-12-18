@@ -14,7 +14,7 @@
    - `updates2.dau`、`updates.txt`（`.updateignore` が除外しないファイルの一覧。MD5、サイズ、日付）と、載せたファイル
    - `install.txt` がバルーンを同梱している（`balloon.directory`）ときは、バルーンごとのフォルダに、そのバルーンの `updates2.dau` と `updates.txt` とファイル
    - `.ukagaka/`（metainfo。あれば）、`site/`（紹介ページ。あれば）、`.nojekyll`、`index.html`
-3. 出力を Pages に出し、同じ nar を Releases（タグ `latest`。常に 1 つだけ）にも置く。nar の URL は `https://github.com/<owner>/<repo>/releases/latest/download/<名前>.nar` で変わらない。
+3. 出力を Pages に出し、同じ nar を Releases（タグ `latest`。常に 1 つだけ）にも置く。nar の URL は `https://github.com/<owner>/<repo>/releases/latest/download/<名前>.nar` で変わらない。リリースのタイトルと説明は、日本語と英語の併記にしてある。
 
 `build-site.ps1` は、git が追跡しているファイル（submodule を含む）だけを使う。追跡していないファイルは載らない。SSP は要らない。ローカルでは `scripts/build-site.ps1 -ListOnly` で一覧を、`scripts/build-site.ps1`（出力は `build/site/`。`.narignore` の開発用ブロックが `build/` を除外する）でファイルを作って確かめられる。
 
