@@ -123,6 +123,7 @@ templates/     ゴーストに足す入門用ファイル（GHOST.md など）�
 | `references/image-editing.md` | `scripts/image.ps1` の操作の一覧 |
 | `references/face-compose.md` | `scripts/face-compose.py`（生成した顔を立ち絵に貼る任意の道具）の使い方 |
 | `references/metainfo-format.md` | metainfo（`.ukagaka/`）の書式、UUID の計算 |
+| `references/yaya/aya-lilith.md` | YAYA のあやりりす / あやりりす EX（簡易記法）の勘所と、つまずきやすいところ |
 | `references/yaya/system-dic-restructure.md` | YAYA の古い構成のシステム辞書を、今の yaya-dic の構成に再編する手順 |
 | `references/layout.md` | ゴーストのディレクトリ構成。どのファイルが何をするか、実行時に作られるもの |
 | `references/standalone.md` | テンプレートから独立させるとき、配布する前に変えるものの一覧 |
